@@ -1,0 +1,12 @@
+begin
+	double d = 1;
+	d = 2.5f;
+	float f = 'a';
+	int i = 'z' + 1;
+	string s = "a" + "b";
+	bool b = "a" == "b";
+	bool c = 'a' < 'b';
+	bool e = 1 == 1.0;
+	bool g = (1 > 2) == (3 > 4);
+	if (b && c || !e) then print(s);
+end

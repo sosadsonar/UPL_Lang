@@ -1,0 +1,17 @@
+begin
+	int x = 1;
+	int y = ;
+	int z = x + 2
+	bool a = x >= 1;
+	if (x > ) then {
+		x = x + 1;
+	}
+	print(x +);
+	x = x + 1
+	for (int i = 0; i < ; i = i + 1) {
+		x = x + i;
+	}
+	do { x = x + 1; } while (x > 10);
+	y = (x + 1;
+	print(x);
+end

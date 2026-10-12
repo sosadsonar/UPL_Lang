@@ -1,0 +1,16 @@
+begin
+	int i = 1.5;              // double -> int: thu hẹp
+	float f = 2.5;            // double -> float: thu hẹp (cần hậu tố f)
+	char c = 65;              // int -> char
+	string s = 'a';           // char -> string
+	bool b = 1;               // int -> bool
+	string t = "a" * 2;       // string * int
+	int j = "abc" + 1;
+	i = true;                 // i đã khai báo, nhưng gán bool
+	b = !i;                   // ! cần bool
+	if (i) then print(i);     // điều kiện không phải bool
+	chuakhaibao = 1;            // chưa khai báo
+	f <<= 1;                  // dịch bit trên float
+	double d = 1.5 % 2;       // % trên double
+	string u = "a" > 5;
+end

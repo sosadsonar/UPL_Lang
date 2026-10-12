@@ -1,0 +1,9 @@
+begin
+	int x = 1;
+	int x = 2;
+	y = x + 1;
+	{
+		int z = 3;
+	}
+	print(z);
+end

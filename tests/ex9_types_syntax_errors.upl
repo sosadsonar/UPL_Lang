@@ -1,0 +1,10 @@
+begin
+	float  = 1.5;
+	double d = ;
+	char c = 'a'
+	string s = "abc";
+	float f = 1.5f +;
+	string t = "a" "b";
+	print(c s);
+	int ok = 1;
+end

@@ -1,0 +1,8 @@
+begin
+	char  a = 'ab';
+	char  b = '';
+	string s = "chua dong;
+	double d = 3.;
+	float  f = 1.5f;
+	int x = 5;
+end

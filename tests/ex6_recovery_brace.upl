@@ -1,0 +1,11 @@
+begin
+	int x = 1;
+	{
+		int y = ;
+		x = x + y;
+	}
+	if (x > 0) then x = 1; else
+	print(x);
+	else x = 2;
+	for (int i = 0; i < 3; i = i + 1) print(i)
+end

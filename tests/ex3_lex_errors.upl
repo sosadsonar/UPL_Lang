@@ -1,0 +1,5 @@
+begin
+	int a1b = 3;
+	int x = 5 # 2;
+	print(x);
+end

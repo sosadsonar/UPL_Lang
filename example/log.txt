@@ -1,0 +1,598 @@
+=== [1/14] ex1_valid.upl ===
+$ ./upl tests/ex1_valid.upl
+=== AST ===
+Program
+├── Decl int x  (dòng 2)
+│   └── init: Num 1
+├── Decl int y  (dòng 3)
+│   └── init: BinOp +
+│       ├── Id x
+│       └── BinOp *
+│           ├── Num 2
+│           └── Num 3
+├── Decl bool a  (dòng 4)
+│   └── init: BinOp >=
+│       ├── Id x
+│       └── Id y
+├── For  (dòng 6)
+│   ├── init: Decl int i  (dòng 6)
+│   │   └── init: Num 0
+│   ├── cond: BinOp <
+│   │   ├── Id i
+│   │   └── Num 10
+│   ├── update: Assign i =  (dòng 6)
+│   │   └── value: BinOp +
+│   │       ├── Id i
+│   │       └── Num 1
+│   └── body: Block  (dòng 6)
+│       └── Assign x =  (dòng 7)
+│           └── value: BinOp +
+│               ├── Id x
+│               └── BinOp **
+│                   ├── Id i
+│                   └── Num 2
+├── If  (dòng 9)
+│   ├── cond: Id a
+│   ├── then: Print  (dòng 9)
+│   │   └── Id x
+│   └── else: Print  (dòng 9)
+│       └── Id y
+├── If  (dòng 10)
+│   ├── cond: BinOp ==
+│   │   ├── Id x
+│   │   └── Num 1
+│   └── then: If  (dòng 10)
+│       ├── cond: Id a
+│       ├── then: Assign x =  (dòng 10)
+│       │   └── value: Num 0
+│       └── else: Assign x =  (dòng 10)
+│           └── value: Num 5
+├── DoWhile  (dòng 11)
+│   ├── body: Block  (dòng 11)
+│   │   ├── Decl int b1  (dòng 12)
+│   │   │   └── init: Num 1
+│   │   ├── Assign b1 =  (dòng 13)
+│   │   │   └── value: BinOp *
+│   │   │       ├── BinOp +
+│   │   │       │   ├── Id b1
+│   │   │       │   └── Num 10
+│   │   │       └── Id b1
+│   │   └── Assign x <<=  (dòng 14)
+│   │       └── value: Num 1
+│   └── cond: BinOp >
+│       ├── Id x
+│       └── Num 100
+└── Print  (dòng 16)
+    └── BinOp *
+        ├── BinOp +
+        │   ├── Id x
+        │   └── Id y
+        └── Num 2
+
+Kết quả: chương trình hợp lệ.
+--- mã thoát: 0 (mong đợi 0) | cần có: "chương trình hợp lệ" ---
+=> PASS
+
+=== [2/14] ex2_syntax_errors.upl ===
+$ ./upl tests/ex2_syntax_errors.upl
+Lỗi cú pháp (dòng 3): syntax error, unexpected ';'
+Lỗi cú pháp (dòng 5): syntax error, unexpected bool, expecting ';'
+Lỗi cú pháp (dòng 6): syntax error, unexpected ')'
+Lỗi cú pháp (dòng 9): syntax error, unexpected ')'
+Lỗi cú pháp (dòng 11): syntax error, unexpected for, expecting ';'
+Lỗi cú pháp (dòng 11): syntax error, unexpected ';'
+Lỗi cú pháp (dòng 15): syntax error, unexpected ';'
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 0 lỗi từ vựng, 7 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "0 lỗi từ vựng, 7 lỗi cú pháp" ---
+=> PASS
+
+=== [3/14] ex3_lex_errors.upl ===
+$ ./upl tests/ex3_lex_errors.upl
+Lỗi từ vựng (dòng 2): định danh 'a1b' không hợp lệ (chữ số chỉ được ở cuối)
+Lỗi từ vựng (dòng 3): ký tự không hợp lệ '#'
+Lỗi cú pháp (dòng 3): syntax error, unexpected number, expecting ';'
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 2 lỗi từ vựng, 1 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "2 lỗi từ vựng, 1 lỗi cú pháp" ---
+=> PASS
+
+=== [4/14] ex4_missing_end.upl ===
+$ ./upl tests/ex4_missing_end.upl
+Lỗi cú pháp (dòng 4): syntax error, unexpected end of file
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 0 lỗi từ vựng, 1 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "1 lỗi cú pháp" ---
+=> PASS
+
+=== [5/14] ex5_semantic.upl ===
+$ ./upl tests/ex5_semantic.upl
+=== AST ===
+Program
+├── Decl int x  (dòng 2)
+│   └── init: Num 1
+├── Decl int x  (dòng 3)
+│   └── init: Num 2
+├── Assign y =  (dòng 4)
+│   └── value: BinOp +
+│       ├── Id x
+│       └── Num 1
+├── Block  (dòng 5)
+│   └── Decl int z  (dòng 6)
+│       └── init: Num 3
+└── Print  (dòng 8)
+    └── Id z
+Lỗi ngữ nghĩa (dòng 3): biến 'x' đã được khai báo trong phạm vi này
+Lỗi ngữ nghĩa (dòng 4): biến 'y' được gán khi chưa khai báo
+Lỗi ngữ nghĩa (dòng 8): biến 'z' được dùng khi chưa khai báo
+Kết quả: 0 lỗi từ vựng, 0 lỗi cú pháp, 3 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "3 lỗi ngữ nghĩa" ---
+=> PASS
+
+=== [6/14] ex6_recovery_brace.upl ===
+$ ./upl tests/ex6_recovery_brace.upl
+Lỗi cú pháp (dòng 4): syntax error, unexpected ';'
+Lỗi cú pháp (dòng 9): syntax error, unexpected else
+Lỗi cú pháp (dòng 11): syntax error, unexpected end, expecting ';'
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 0 lỗi từ vựng, 3 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "3 lỗi cú pháp" ---
+=> PASS
+
+=== [7/14] de_bai.upl ===
+$ ./upl tests/de_bai.upl
+=== AST ===
+Program
+├── Decl int x  (dòng 2)
+├── Decl int y  (dòng 4)
+│   └── init: BinOp +
+│       ├── Id x
+│       └── Num 1
+├── Decl bool a  (dòng 12)
+├── If  (dòng 14)
+│   ├── cond: BinOp >
+│   │   ├── Id x
+│   │   └── Id a
+│   ├── then: Block  (dòng 14)
+│   │   └── Decl int c  (dòng 16)
+│   │       └── init: Num 1
+│   └── else: Block  (dòng 18)
+│       ├── Assign y =  (dòng 20)
+│       │   └── value: Id x
+│       └── Assign x =  (dòng 22)
+│           └── value: BinOp +
+│               ├── Id x
+│               └── Num 1
+├── Print  (dòng 26)
+│   └── Id a
+├── If  (dòng 28)
+│   ├── cond: BinOp >=
+│   │   ├── Id x
+│   │   └── Id a
+│   └── then: Block  (dòng 28)
+│       └── Assign x =  (dòng 30)
+│           └── value: BinOp +
+│               ├── Id x
+│               └── Num 1
+├── Decl bool x  (dòng 34)
+│   └── init: BinOp ==
+│       ├── Id a
+│       └── Id b
+├── DoWhile  (dòng 36)
+│   ├── body: Block  (dòng 36)
+│   │   ├── Decl int b  (dòng 38)
+│   │   │   └── init: Num 1
+│   │   ├── Assign b =  (dòng 40)
+│   │   │   └── value: BinOp *
+│   │   │       ├── Id b
+│   │   │       └── Num 10
+│   │   └── Assign a =  (dòng 42)
+│   │       └── value: BinOp *
+│   │           ├── BinOp +
+│   │           │   ├── Id b
+│   │           │   └── Num 10
+│   │           └── Id b
+│   └── cond: BinOp >
+│       ├── Id a
+│       └── Num 1
+└── Print  (dòng 46)
+    └── BinOp +
+        ├── Id a
+        └── Num 1
+Lỗi ngữ nghĩa (dòng 34): biến 'b' được dùng khi chưa khai báo
+Lỗi ngữ nghĩa (dòng 34): biến 'x' đã được khai báo trong phạm vi này
+Kết quả: 0 lỗi từ vựng, 0 lỗi cú pháp, 2 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "2 lỗi ngữ nghĩa" ---
+=> PASS
+
+=== [8/14] ex7_types_valid.upl ===
+$ ./upl tests/ex7_types_valid.upl
+=== AST ===
+Program
+├── Decl int i  (dòng 2)
+│   └── init: Num 10
+├── Decl float f  (dòng 3)
+│   └── init: Float 3.14f
+├── Decl double d  (dòng 4)
+│   └── init: Double 2.718281828
+├── Decl double big  (dòng 5)
+│   └── init: Double 1.5e10
+├── Decl double small  (dòng 6)
+│   └── init: Double 25e-3
+├── Decl char c  (dòng 7)
+│   └── init: Char 'a'
+├── Decl char nl  (dòng 8)
+│   └── init: Char '\n'
+├── Decl char q  (dòng 9)
+│   └── init: Char '\''
+├── Decl string s  (dòng 10)
+│   └── init: String "xin chao"
+├── Decl string t  (dòng 11)
+│   └── init: String "dong \"trich dan\" va \\ gach cheo"
+├── Decl string empty  (dòng 12)
+│   └── init: String ""
+├── Decl bool ok  (dòng 13)
+│   └── init: Bool true
+├── Assign d =  (dòng 15)
+│   └── value: BinOp +
+│       ├── BinOp *
+│       │   ├── Id f
+│       │   └── Num 2
+│       └── Id i
+├── Assign f =  (dòng 16)
+│   └── value: Id i
+├── Assign d =  (dòng 17)
+│   └── value: BinOp **
+│       ├── Id d
+│       └── Num 2
+├── Assign i =  (dòng 18)
+│   └── value: Id c
+├── Assign s =  (dòng 19)
+│   └── value: BinOp +
+│       ├── Id s
+│       └── Id t
+├── If  (dòng 21)
+│   ├── cond: BinOp ==
+│   │   ├── Id c
+│   │   └── Char 'a'
+│   ├── then: Print  (dòng 21)
+│   │   └── Id s
+│   └── else: Print  (dòng 21)
+│       └── Id t
+├── If  (dòng 22)
+│   ├── cond: BinOp &&
+│   │   ├── BinOp >
+│   │   │   ├── Id f
+│   │   │   └── Double 1.0
+│   │   └── Id ok
+│   └── then: Block  (dòng 22)
+│       ├── Decl double r  (dòng 23)
+│       │   └── init: BinOp /
+│       │       ├── UnOp -
+│       │       │   └── Id d
+│       │       └── Double 2.5
+│       └── Print  (dòng 24)
+│           └── Id r
+├── For  (dòng 26)
+│   ├── init: Decl int k  (dòng 26)
+│   │   └── init: Num 0
+│   ├── cond: BinOp <
+│   │   ├── Id k
+│   │   └── Num 3
+│   ├── update: Assign k =  (dòng 26)
+│   │   └── value: BinOp +
+│   │       ├── Id k
+│   │       └── Num 1
+│   └── body: Block  (dòng 26)
+│       └── Print  (dòng 27)
+│           └── Id k
+├── DoWhile  (dòng 29)
+│   ├── body: Block  (dòng 29)
+│   │   └── Assign i <<=  (dòng 30)
+│   │       └── value: Num 1
+│   └── cond: BinOp <
+│       ├── Id i
+│       └── Num 100
+├── Print  (dòng 32)
+│   └── Id f
+├── Print  (dòng 33)
+│   └── Char 'x'
+└── Print  (dòng 34)
+    └── String "hello"
+
+Kết quả: chương trình hợp lệ.
+--- mã thoát: 0 (mong đợi 0) | cần có: "chương trình hợp lệ" ---
+=> PASS
+
+=== [9/14] ex7_types_valid.upl  (--types) ===
+$ ./upl --types tests/ex7_types_valid.upl
+=== AST ===
+Program
+├── Decl int i  (dòng 2)
+│   └── init: Num 10
+├── Decl float f  (dòng 3)
+│   └── init: Float 3.14f
+├── Decl double d  (dòng 4)
+│   └── init: Double 2.718281828
+├── Decl double big  (dòng 5)
+│   └── init: Double 1.5e10
+├── Decl double small  (dòng 6)
+│   └── init: Double 25e-3
+├── Decl char c  (dòng 7)
+│   └── init: Char 'a'
+├── Decl char nl  (dòng 8)
+│   └── init: Char '\n'
+├── Decl char q  (dòng 9)
+│   └── init: Char '\''
+├── Decl string s  (dòng 10)
+│   └── init: String "xin chao"
+├── Decl string t  (dòng 11)
+│   └── init: String "dong \"trich dan\" va \\ gach cheo"
+├── Decl string empty  (dòng 12)
+│   └── init: String ""
+├── Decl bool ok  (dòng 13)
+│   └── init: Bool true
+├── Assign d =  (dòng 15)
+│   └── value: BinOp +
+│       ├── BinOp *
+│       │   ├── Id f
+│       │   └── Num 2
+│       └── Id i
+├── Assign f =  (dòng 16)
+│   └── value: Id i
+├── Assign d =  (dòng 17)
+│   └── value: BinOp **
+│       ├── Id d
+│       └── Num 2
+├── Assign i =  (dòng 18)
+│   └── value: Id c
+├── Assign s =  (dòng 19)
+│   └── value: BinOp +
+│       ├── Id s
+│       └── Id t
+├── If  (dòng 21)
+│   ├── cond: BinOp ==
+│   │   ├── Id c
+│   │   └── Char 'a'
+│   ├── then: Print  (dòng 21)
+│   │   └── Id s
+│   └── else: Print  (dòng 21)
+│       └── Id t
+├── If  (dòng 22)
+│   ├── cond: BinOp &&
+│   │   ├── BinOp >
+│   │   │   ├── Id f
+│   │   │   └── Double 1.0
+│   │   └── Id ok
+│   └── then: Block  (dòng 22)
+│       ├── Decl double r  (dòng 23)
+│       │   └── init: BinOp /
+│       │       ├── UnOp -
+│       │       │   └── Id d
+│       │       └── Double 2.5
+│       └── Print  (dòng 24)
+│           └── Id r
+├── For  (dòng 26)
+│   ├── init: Decl int k  (dòng 26)
+│   │   └── init: Num 0
+│   ├── cond: BinOp <
+│   │   ├── Id k
+│   │   └── Num 3
+│   ├── update: Assign k =  (dòng 26)
+│   │   └── value: BinOp +
+│   │       ├── Id k
+│   │       └── Num 1
+│   └── body: Block  (dòng 26)
+│       └── Print  (dòng 27)
+│           └── Id k
+├── DoWhile  (dòng 29)
+│   ├── body: Block  (dòng 29)
+│   │   └── Assign i <<=  (dòng 30)
+│   │       └── value: Num 1
+│   └── cond: BinOp <
+│       ├── Id i
+│       └── Num 100
+├── Print  (dòng 32)
+│   └── Id f
+├── Print  (dòng 33)
+│   └── Char 'x'
+└── Print  (dòng 34)
+    └── String "hello"
+
+Kết quả: chương trình hợp lệ.
+--- mã thoát: 0 (mong đợi 0) | cần có: "chương trình hợp lệ" ---
+=> PASS
+
+=== [10/14] ex8_types_lex_errors.upl ===
+$ ./upl tests/ex8_types_lex_errors.upl
+Lỗi từ vựng (dòng 2): hằng ký tự 'ab' không hợp lệ (phải đúng 1 ký tự và đóng bằng ')
+Lỗi từ vựng (dòng 3): hằng ký tự '' không hợp lệ (phải đúng 1 ký tự và đóng bằng ')
+Lỗi từ vựng (dòng 4): chuỗi ký tự không được đóng bằng dấu "
+Lỗi cú pháp (dòng 5): syntax error, unexpected double, expecting ';'
+Lỗi từ vựng (dòng 5): số thực '3.' không hợp lệ (thiếu phần thập phân)
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 4 lỗi từ vựng, 1 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "4 lỗi từ vựng" ---
+=> PASS
+
+=== [11/14] ex9_types_syntax_errors.upl ===
+$ ./upl tests/ex9_types_syntax_errors.upl
+Lỗi cú pháp (dòng 2): syntax error, unexpected '=', expecting identifier
+Lỗi cú pháp (dòng 3): syntax error, unexpected ';'
+Lỗi cú pháp (dòng 5): syntax error, unexpected string, expecting ';'
+Lỗi cú pháp (dòng 6): syntax error, unexpected ';'
+Lỗi cú pháp (dòng 7): syntax error, unexpected string literal, expecting ';'
+Lỗi cú pháp (dòng 8): syntax error, unexpected identifier
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 0 lỗi từ vựng, 6 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "6 lỗi cú pháp" ---
+=> PASS
+
+=== [12/14] ex10_type_errors.upl ===
+$ ./upl tests/ex10_type_errors.upl
+=== AST ===
+Program
+├── Decl int i  (dòng 2)
+│   └── init: Double 1.5
+├── Decl float f  (dòng 3)
+│   └── init: Double 2.5
+├── Decl char c  (dòng 4)
+│   └── init: Num 65
+├── Decl string s  (dòng 5)
+│   └── init: Char 'a'
+├── Decl bool b  (dòng 6)
+│   └── init: Num 1
+├── Decl string t  (dòng 7)
+│   └── init: BinOp *
+│       ├── String "a"
+│       └── Num 2
+├── Decl int j  (dòng 8)
+│   └── init: BinOp +
+│       ├── String "abc"
+│       └── Num 1
+├── Assign i =  (dòng 9)
+│   └── value: Bool true
+├── Assign b =  (dòng 10)
+│   └── value: UnOp !
+│       └── Id i
+├── If  (dòng 11)
+│   ├── cond: Id i
+│   └── then: Print  (dòng 11)
+│       └── Id i
+├── Assign chuakhaibao =  (dòng 12)
+│   └── value: Num 1
+├── Assign f <<=  (dòng 13)
+│   └── value: Num 1
+├── Decl double d  (dòng 14)
+│   └── init: BinOp %
+│       ├── Double 1.5
+│       └── Num 2
+└── Decl string u  (dòng 15)
+    └── init: BinOp >
+        ├── String "a"
+        └── Num 5
+Lỗi ngữ nghĩa (dòng 12): biến 'chuakhaibao' được gán khi chưa khai báo
+Kết quả: 0 lỗi từ vựng, 0 lỗi cú pháp, 1 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "1 lỗi ngữ nghĩa/kiểu" ---
+=> PASS
+
+=== [13/14] ex10_type_errors.upl  (--types) ===
+$ ./upl --types tests/ex10_type_errors.upl
+=== AST ===
+Program
+├── Decl int i  (dòng 2)
+│   └── init: Double 1.5
+├── Decl float f  (dòng 3)
+│   └── init: Double 2.5
+├── Decl char c  (dòng 4)
+│   └── init: Num 65
+├── Decl string s  (dòng 5)
+│   └── init: Char 'a'
+├── Decl bool b  (dòng 6)
+│   └── init: Num 1
+├── Decl string t  (dòng 7)
+│   └── init: BinOp *
+│       ├── String "a"
+│       └── Num 2
+├── Decl int j  (dòng 8)
+│   └── init: BinOp +
+│       ├── String "abc"
+│       └── Num 1
+├── Assign i =  (dòng 9)
+│   └── value: Bool true
+├── Assign b =  (dòng 10)
+│   └── value: UnOp !
+│       └── Id i
+├── If  (dòng 11)
+│   ├── cond: Id i
+│   └── then: Print  (dòng 11)
+│       └── Id i
+├── Assign chuakhaibao =  (dòng 12)
+│   └── value: Num 1
+├── Assign f <<=  (dòng 13)
+│   └── value: Num 1
+├── Decl double d  (dòng 14)
+│   └── init: BinOp %
+│       ├── Double 1.5
+│       └── Num 2
+└── Decl string u  (dòng 15)
+    └── init: BinOp >
+        ├── String "a"
+        └── Num 5
+Lỗi kiểu (dòng 2): không thể gán giá trị kiểu double cho biến 'i'
+Lỗi kiểu (dòng 3): không thể gán giá trị kiểu double cho biến 'f'
+Lỗi kiểu (dòng 4): không thể gán giá trị kiểu int cho biến 'c'
+Lỗi kiểu (dòng 5): không thể gán giá trị kiểu char cho biến 's'
+Lỗi kiểu (dòng 6): không thể gán giá trị kiểu int cho biến 'b'
+Lỗi kiểu (dòng 7): toán tử '*' không áp dụng được cho các kiểu (string, int)
+Lỗi kiểu (dòng 8): toán tử '+' không áp dụng được cho các kiểu (string, int)
+Lỗi kiểu (dòng 9): không thể gán giá trị kiểu bool cho biến 'i'
+Lỗi kiểu (dòng 10): toán tử '!' cần bool, nhận được int
+Lỗi kiểu (dòng 11): điều kiện của if phải là bool, nhận được int
+Lỗi ngữ nghĩa (dòng 12): biến 'chuakhaibao' được gán khi chưa khai báo
+Lỗi kiểu (dòng 13): toán tử '<<=' chỉ dùng cho int/char (biến 'f')
+Lỗi kiểu (dòng 14): toán tử '%' không áp dụng được cho các kiểu (double, int)
+Lỗi kiểu (dòng 15): toán tử '>' không áp dụng được cho các kiểu (string, int)
+Kết quả: 0 lỗi từ vựng, 0 lỗi cú pháp, 14 lỗi ngữ nghĩa/kiểu.
+--- mã thoát: 1 (mong đợi 1) | cần có: "14 lỗi ngữ nghĩa/kiểu" ---
+=> PASS
+
+=== [14/14] ex11_types_semantic_ok.upl  (--types) ===
+$ ./upl --types tests/ex11_types_semantic_ok.upl
+=== AST ===
+Program
+├── Decl double d  (dòng 2)
+│   └── init: Num 1
+├── Assign d =  (dòng 3)
+│   └── value: Float 2.5f
+├── Decl float f  (dòng 4)
+│   └── init: Char 'a'
+├── Decl int i  (dòng 5)
+│   └── init: BinOp +
+│       ├── Char 'z'
+│       └── Num 1
+├── Decl string s  (dòng 6)
+│   └── init: BinOp +
+│       ├── String "a"
+│       └── String "b"
+├── Decl bool b  (dòng 7)
+│   └── init: BinOp ==
+│       ├── String "a"
+│       └── String "b"
+├── Decl bool c  (dòng 8)
+│   └── init: BinOp <
+│       ├── Char 'a'
+│       └── Char 'b'
+├── Decl bool e  (dòng 9)
+│   └── init: BinOp ==
+│       ├── Num 1
+│       └── Double 1.0
+├── Decl bool g  (dòng 10)
+│   └── init: BinOp ==
+│       ├── BinOp >
+│       │   ├── Num 1
+│       │   └── Num 2
+│       └── BinOp >
+│           ├── Num 3
+│           └── Num 4
+└── If  (dòng 11)
+    ├── cond: BinOp ||
+    │   ├── BinOp &&
+    │   │   ├── Id b
+    │   │   └── Id c
+    │   └── UnOp !
+    │       └── Id e
+    └── then: Print  (dòng 11)
+        └── Id s
+
+Kết quả: chương trình hợp lệ.
+--- mã thoát: 0 (mong đợi 0) | cần có: "chương trình hợp lệ" ---
+=> PASS
+
+---- 14 đạt, 0 lỗi (tổng 14 test) ----

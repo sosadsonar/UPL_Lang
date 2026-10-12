@@ -1,0 +1,35 @@
+begin
+	int    i = 10;
+	float  f = 3.14f;
+	double d = 2.718281828;
+	double big = 1.5e10;
+	double small = 25e-3;
+	char   c = 'a';
+	char   nl = '\n';
+	char   q = '\'';
+	string s = "xin chao";
+	string t = "dong \"trich dan\" va \\ gach cheo";
+	string empty = "";
+	bool   ok = true;
+
+	d = f * 2 + i;          // int -> float -> double
+	f = i;                  // nới rộng int -> float
+	d = d ** 2;
+	i = c;                  // char dùng như số nguyên
+	s = s + t;              // nối chuỗi
+
+	if (c == 'a') then print(s); else print(t);
+	if (f > 1.0 && ok) then {
+		double r = -d / 2.5;
+		print(r);
+	}
+	for (int k = 0; k < 3; k = k + 1) {
+		print(k);
+	}
+	do {
+		i <<= 1;
+	} while (i < 100);
+	print(f);
+	print('x');
+	print("hello");
+end
