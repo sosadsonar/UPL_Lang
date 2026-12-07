@@ -1,0 +1,36 @@
+#ifndef TAC_H
+#define TAC_H
+
+#include <stdio.h>
+#include "ast.h"
+
+/* Cấu trúc một lệnh TAC dạng Quadruple */
+typedef struct Quad {
+    char *op;           /* Toán tử / mã lệnh: +, -, *, =, label, goto, ifFalse, print... */
+    char *arg1;         /* Toán hạng 1 */
+    char *arg2;         /* Toán hạng 2 */
+    char *result;       /* Biến đích hoặc nhãn đích */
+    int result_type;    /* Kiểu dữ liệu của result (T_INT, T_BOOL, ...) phục vụ Req 3 */
+    struct Quad *next;
+} Quad;
+
+/* Bảng lưu kiểu dữ liệu của tất cả biến nội bộ (x_0, x_1...) và biến tạm (t0, t1...) */
+typedef struct TacVarInfo {
+    char *name;         /* Tên định danh nội bộ (vd: x_0, t0) */
+    int type;           /* VarType: T_INT, T_BOOL, T_FLOAT, ... */
+    struct TacVarInfo *next;
+} TacVarInfo;
+
+/* Sinh danh sách Quadruple từ cây AST (đã qua semantic_check) */
+Quad *generate_tac(Node *root);
+
+/* Tra cứu kiểu dữ liệu của biến nội bộ hoặc biến tạm (dùng cho Req 3) */
+int tac_get_var_type(const char *internal_name);
+
+/* Xuất TAC dạng văn bản và dạng bảng Quadruples ra file/stdout */
+void print_tac(Quad *head, FILE *out);
+
+/* Giải phóng bộ nhớ */
+void free_tac(Quad *head);
+
+#endif
