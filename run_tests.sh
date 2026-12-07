@@ -7,6 +7,7 @@
 #   ./run_tests.sh -v > log.txt ghi toàn bộ vào file (không có mã màu khi chuyển hướng)
 # Biến môi trường: BIN=đường_dẫn_tới_chương_trình (mặc định ./upl)
 BIN=${BIN:-./upl}
+mkdir -p build
 VERBOSE=0; SHOWSRC=0; FILTER=""
 for a in "$@"; do
     case "$a" in
@@ -25,14 +26,15 @@ ex3_lex_errors.upl||1|2 lỗi từ vựng, 1 lỗi cú pháp
 ex4_missing_end.upl||1|1 lỗi cú pháp
 ex5_semantic.upl||1|3 lỗi ngữ nghĩa
 ex6_recovery_brace.upl||1|3 lỗi cú pháp
-de_bai.upl||1|2 lỗi ngữ nghĩa
+de_bai.upl||1|7 lỗi ngữ nghĩa/kiểu
 ex7_types_valid.upl||0|chương trình hợp lệ
-ex7_types_valid.upl|--types|0|chương trình hợp lệ
 ex8_types_lex_errors.upl||1|4 lỗi từ vựng
 ex9_types_syntax_errors.upl||1|6 lỗi cú pháp
-ex10_type_errors.upl||1|1 lỗi ngữ nghĩa/kiểu
-ex10_type_errors.upl|--types|1|14 lỗi ngữ nghĩa/kiểu
-ex11_types_semantic_ok.upl|--types|0|chương trình hợp lệ
+ex10_type_errors.upl||1|14 lỗi ngữ nghĩa/kiểu
+ex11_types_semantic_ok.upl||0|chương trình hợp lệ
+ex1_valid.upl|--tac|0|ifFalse t3 goto L1
+ex7_types_valid.upl|--tac|0|QUADRUPLES TABLE
+ex12_codegen.upl|-j build/t.j|0|Đã sinh Jasmin
 TESTS
 )
 TOTAL=$(echo "$TESTS" | grep -c "${FILTER:-.}")

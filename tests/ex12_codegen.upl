@@ -1,0 +1,46 @@
+begin
+	int x = 7;
+	{
+		int x = 100;          // che biến x ngoài (x_1)
+		print(x);
+	}
+	print(x);
+	print(x % 4);
+	print(x & 3);
+	print(x | 8);
+	print(x ^ 5);
+	x <<= 3;
+	print(x);
+	x >>= 2;
+	print(x);
+	print(-x);
+	bool t = true;
+	bool f = !t;
+	print(t && f);
+	print(t || f);
+	print(!f);
+	print(x >= 14 && x != 3);
+	print(2 ** 10);
+	print(7 / 2);
+	print(7 / 2.0);
+	double d = 1.5e2;
+	float g = 0.5f;
+	print(d + g);
+	char c = 'A';
+	print(c);
+	print(c + 1);
+	string s = "ab";
+	s = s + "cd" + "A";
+	print(s);
+	print(s == "abcdA");
+	print("a" != "a");
+	int u;                // không khởi tạo -> mặc định 0
+	print(u);
+	int sum = 0;
+	for (int i = 1; i <= 5; i = i + 1) {
+		if (i % 2 == 0) then sum = sum + i; else sum = sum - i;
+	}
+	print(sum);
+	int n = 3;
+	do { n = n - 1; print(n); } while (n > 0);
+end

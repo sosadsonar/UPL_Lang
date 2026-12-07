@@ -3,8 +3,6 @@
 #include "ast.h"
 
 /* ------------------------- Xây dựng AST ------------------------- */
-int check_types = 0;
-
 const char *type_name(int t) {
     switch (t) {
     case T_INT: return "int";     case T_BOOL: return "bool";
@@ -232,7 +230,7 @@ static int bin_type(Node *e, int a, int b) {
     return T_ERR;
 }
 
-/* Duyệt biểu thức: luôn kiểm tra khai báo; chỉ suy kiểu nếu check_types != 0.
+/* Duyệt biểu thức: kiểm tra khai báo và suy kiểu.
    Trả về kiểu của biểu thức (T_ERR nếu không xác định). */
 static int type_of(Node *e) {
     if (!e) return T_ERR;
@@ -249,7 +247,7 @@ static int type_of(Node *e) {
     case N_STR:  return T_STRING;
     case N_UNOP: {
         int t = type_of(e->c[0]);
-        if (t == T_ERR || !check_types) return T_ERR;
+        if (t == T_ERR) return T_ERR;
         if (!strcmp(e->op, "!")) {
             if (t == T_BOOL) return T_BOOL;
             sem_err("Lỗi kiểu", e->line, "toán tử '!' cần bool, nhận được %s%s", type_name(t), ""); return T_ERR;
@@ -259,7 +257,7 @@ static int type_of(Node *e) {
     }
     case N_BINOP: {
         int a = type_of(e->c[0]), b = type_of(e->c[1]);
-        return check_types ? bin_type(e, a, b) : T_ERR;
+        return bin_type(e, a, b);
     }
     default: return T_ERR;
     }
@@ -268,12 +266,12 @@ static int type_of(Node *e) {
 static void need_bool(Node *cond, const char *where) {
     if (!cond) return;
     int t = type_of(cond);
-    if (check_types && t != T_ERR && t != T_BOOL)
+    if (t != T_ERR && t != T_BOOL)
         sem_err("Lỗi kiểu", cond->line, "điều kiện của %s phải là bool, nhận được %s", where, type_name(t));
 }
 
 static void check_assign(int line, int dst, int src, const char *name) {
-    if (!check_types || dst == T_ERR || src == T_ERR) return;
+    if (dst == T_ERR || src == T_ERR) return;
     if (!assignable(dst, src))
         sem_err("Lỗi kiểu", line, "không thể gán giá trị kiểu %s cho biến '%s'", type_name(src), name);
 }
@@ -300,7 +298,7 @@ static void check_stmt(Node *s) {
         int t = type_of(s->c[0]);
         if (!y) { sem_err("Lỗi ngữ nghĩa", s->line, "biến '%s' được gán khi chưa khai báo%s", s->str, ""); break; }
         if (strcmp(s->op, "=") != 0) {            /* <<= và >>= chỉ cho số nguyên */
-            if (check_types && (!is_intl(y->type) || (t != T_ERR && !is_intl(t))))
+            if (!is_intl(y->type) || (t != T_ERR && !is_intl(t)))
                 sem_err("Lỗi kiểu", s->line, "toán tử '%s' chỉ dùng cho int/char (biến '%s')", s->op, s->str);
         } else check_assign(s->line, y->type, t, s->str);
         break;

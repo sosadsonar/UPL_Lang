@@ -43,7 +43,6 @@ Node *list_append(Node *list, Node *n);   /* chấp nhận n == NULL */
 
 void print_ast(Node *root, FILE *out);
 void free_ast(Node *n);
-extern int check_types;                   /* 1: bật kiểm tra kiểu (--types) */
 int  semantic_check(Node *root);          /* trả về số lỗi ngữ nghĩa/kiểu */
 
 #endif

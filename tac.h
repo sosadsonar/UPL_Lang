@@ -27,6 +27,9 @@ Quad *generate_tac(Node *root);
 /* Tra cứu kiểu dữ liệu của biến nội bộ hoặc biến tạm (dùng cho Req 3) */
 int tac_get_var_type(const char *internal_name);
 
+/* Trả về toàn bộ bảng kiểu (danh sách liên kết, mới nhất ở đầu) - dùng để cấp phát local cho JVM */
+const TacVarInfo *tac_get_var_table(void);
+
 /* Xuất TAC dạng văn bản và dạng bảng Quadruples ra file/stdout */
 void print_tac(Quad *head, FILE *out);
 

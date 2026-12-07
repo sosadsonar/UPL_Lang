@@ -34,6 +34,10 @@ int tac_get_var_type(const char *internal_name) {
     return T_ERR;
 }
 
+const TacVarInfo *tac_get_var_table(void) {
+    return var_table;
+}
+
 /* ---------------- Quản lý Scope khi sinh TAC ---------------- */
 typedef struct TacSym {
     char *orig_name;     /* Tên gốc trong source code (vd: x) */
