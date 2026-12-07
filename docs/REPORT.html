@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo UPL — Nhóm 8</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "DejaVu Serif", "Liberation Serif", Georgia, serif;
+  font-size: 10.6pt; line-height: 1.48; color: #1a1a1a;
+  margin: 0 auto; max-width: 100%;
+}
+h1, h2, h3, h4 { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; color: #123a63; }
+h1 { font-size: 23pt; text-align: center; margin: 0 0 8mm; line-height: 1.25; }
+h2 { font-size: 15pt; margin: 9mm 0 3mm; padding-bottom: 1.5mm; border-bottom: 2px solid #c9d8ea; page-break-after: avoid; }
+h3 { font-size: 12.2pt; margin: 6mm 0 2mm; page-break-after: avoid; }
+h4 { font-size: 11pt; margin: 4mm 0 1.5mm; }
+p { margin: 0 0 2.6mm; text-align: justify; }
+ul, ol { margin: 1.5mm 0 3mm 6mm; padding-left: 4mm; }
+li { margin: 0.8mm 0; }
+code { font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace; font-size: 8.9pt;
+       background: #f1f4f8; color: #9b1c31; padding: 0.2mm 1.2mm; border-radius: 2px; }
+pre { background: #f7f9fc; border: 1px solid #d9e2ee; border-left: 4px solid #4a78b0;
+      padding: 2.4mm 3mm; margin: 2.5mm 0 3.5mm; overflow: hidden; page-break-inside: avoid; }
+pre code { background: none; color: #17263a; padding: 0; font-size: 8.5pt; line-height: 1.38;
+           white-space: pre-wrap; word-break: break-word; }
+table { border-collapse: collapse; width: 100%; margin: 2.5mm 0 4mm; font-size: 8.9pt;
+        page-break-inside: avoid; }
+th, td { border: 1px solid #c8d2df; padding: 1.1mm 1.4mm; vertical-align: top; text-align: left;
+         word-break: break-word; }
+th { background: #e8eef7; color: #123a63; font-family: "DejaVu Sans", "Liberation Sans", sans-serif; }
+tr:nth-child(even) td { background: #fbfcfe; }
+a { color: #1c5aa0; text-decoration: none; }
+hr { border: none; border-top: 1px solid #cfd8e3; margin: 5mm 0; }
+blockquote { margin: 2mm 0; padding: 2mm 4mm; border-left: 4px solid #b9c9dc; background: #f7f9fc; }
+/* trang bìa nhẹ: tiêu đề đầu trang */
+h1 + p, h1 + table { text-align: center; }
+table th:first-child, table td:first-child { }
+</style>
+</head>
+<body>
+<h1 id="báo-cáo-bài-tập-lớn-trình-biên-dịch-ngôn-ngữ-upl">BÁO CÁO BÀI TẬP LỚN — TRÌNH BIÊN DỊCH NGÔN NGỮ UPL</h1>
+<p><strong>Nhóm 8</strong></p>
+<table><thead><tr>
+<th>Họ tên</th>
+<th>MSSV</th>
+</tr></thead><tbody>
+<tr>
+<td>Ngô Hoàng Nhật</td>
+<td>24021588</td>
+</tr>
+<tr>
+<td>Phạm Vân Anh</td>
+<td>22028099</td>
+</tr>
+</tbody></table>
+<p><strong>Môn học:</strong> Nguyên lý ngôn ngữ lập trình / Chương trình dịch <strong>Đề tài:</strong> Xây dựng trình biên dịch cho ngôn ngữ UPL — sinh mã trung gian TAC và Java bytecode (Jasmin)</p>
+<hr>
+<h2 id="mục-lục">Mục lục</h2>
+<ol>
+<li><a href="#1-tổng-quan-và-cách-chạy">Tổng quan và cách chạy</a></li>
+<li><a href="#2-kiến-trúc-trình-biên-dịch">Kiến trúc trình biên dịch</a></li>
+<li><a href="#3-bộ-phân-tích-từ-vựng-và-cú-pháp">Bộ phân tích từ vựng và cú pháp</a></li>
+<li><a href="#4-cây-cú-pháp-trừu-tượng-ast">Cây cú pháp trừu tượng (AST)</a></li>
+<li><a href="#5-bảng-ký-hiệu-symbol-table">Bảng ký hiệu (Symbol Table)</a></li>
+<li><a href="#6-các-quy-tắc-ngữ-nghĩa">Các quy tắc ngữ nghĩa</a></li>
+<li><a href="#7-biểu-diễn-mã-trung-gian-tac">Biểu diễn mã trung gian TAC</a></li>
+<li><a href="#8-dịch-tac-sang-lệnh-jvm-jasmin">Dịch TAC sang lệnh JVM (Jasmin)</a></li>
+<li><a href="#9-ánh-xạ-local-slot">Ánh xạ local slot</a></li>
+<li><a href="#10-quản-lý-ngăn-xếp-toán-hạng">Quản lý ngăn xếp toán hạng</a></li>
+<li><a href="#11-bộ-kiểm-thử-và-kết-quả">Bộ kiểm thử và kết quả</a></li>
+<li><a href="#12-mẫu-tac-tệp-j-và-class">Mẫu TAC, tệp .j và .class</a></li>
+<li><a href="#13-hạn-chế-và-hướng-phát-triển">Hạn chế và hướng phát triển</a></li>
+<li><a href="#14-phụ-lục-cờ-dòng-lệnh-và-thông-báo-lỗi">Phụ lục: cờ dòng lệnh và thông báo lỗi</a></li>
+</ol>
+<hr>
+<h2 id="1-tổng-quan-và-cách-chạy">1. Tổng quan và cách chạy</h2>
+<h3 id="11-mục-tiêu">1.1. Mục tiêu</h3>
+<p>Đồ án xây dựng một trình biên dịch hoàn chỉnh cho ngôn ngữ <strong>UPL</strong>:</p>
+<ul>
+<li>Phân tích từ vựng bằng <strong>Flex</strong> (<code>lexer.l</code>).</li>
+<li>Phân tích cú pháp bằng <strong>Bison</strong> (<code>parser.y</code>), sinh AST.</li>
+<li>Kiểm tra ngữ nghĩa và kiểu tĩnh (<code>ast.c</code>).</li>
+<li>Sinh mã trung gian <strong>Three-Address Code</strong> dạng bộ tứ (<code>tac.c</code>).</li>
+<li>Dịch TAC sang <strong>Java bytecode</strong> thông qua hợp ngữ <strong>Jasmin</strong> (<code>jasmin.c</code>).</li>
+<li>Biên dịch tệp <code>.j</code> bằng <code>jasmin</code> thành <code>.class</code> và chạy trên JVM.</li>
+</ul>
+<h3 id="12-môi-trường-và-cài-đặt">1.2. Môi trường và cài đặt</h3>
+<p>Yêu cầu: Linux, <code>gcc</code>, <code>bison</code>, <code>flex</code>, Java Runtime Environment (JRE) và Jasmin.</p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install build-essential bison flex default-jdk jasmin-sable</code></pre>
+<p>Kiểm tra:</p>
+<pre><code class="language-bash">gcc --version
+bison --version | head -1
+flex --version
+java -version
+jasmin -version 2&gt;/dev/null || echo "jasmin đã cài"</code></pre>
+<h3 id="13-biên-dịch-chương-trình">1.3. Biên dịch chương trình</h3>
+<pre><code class="language-bash">cd upl_lang
+make            # sinh parser.tab.c, lex.yy.c và chương trình ./upl
+make clean      # xóa các tệp sinh tự động</code></pre>
+<h3 id="14-cách-chạy">1.4. Cách chạy</h3>
+<pre><code class="language-bash"># 1) Kiểm tra cú pháp + ngữ nghĩa, in AST
+./upl tests/ex1_valid.upl
+
+# 2) In thêm mã trung gian TAC (dạng văn bản + bảng bộ tứ)
+./upl --tac tests/ex1_valid.upl
+
+# 3) Sinh Jasmin (.j) cho chương trình hợp lệ
+./upl -j build/ex12_codegen.j tests/ex12_codegen.upl
+
+# 4) Dịch .j -&gt; .class và chạy trên JVM
+jasmin -d build build/ex12_codegen.j
+java -cp build ex12_codegen
+
+# 5) Chạy toàn bộ bộ kiểm thử
+./run_tests.sh -v          # 15 ca kiểm thử CLI
+./run_jvm.sh               # 3 chương trình chạy thật trên JVM
+./collect_results.sh       # sinh lại toàn bộ kết quả thực tế trong tests/actual/ và example/</code></pre>
+<p>Các cờ chính:</p>
+<table><thead><tr>
+<th>Cờ</th>
+<th>Ý nghĩa</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--tac</code></td>
+<td>In TAC sau khi phân tích (Req 2)</td>
+</tr>
+<tr>
+<td><code>-j &lt;file.j&gt;</code> / <code>--jasmin &lt;file.j&gt;</code></td>
+<td>Sinh mã Jasmin (Req 3)</td>
+</tr>
+<tr>
+<td><code>--class &lt;Tên&gt;</code></td>
+<td>Đặt tên lớp Java (mặc định lấy theo tên tệp <code>.j</code>)</td>
+</tr>
+<tr>
+<td><code>--no-sem</code></td>
+<td>Bỏ qua kiểm tra ngữ nghĩa</td>
+</tr>
+<tr>
+<td><code>--trace</code></td>
+<td>In vết phân tích cú pháp của Bison ra stderr</td>
+</tr>
+</tbody></table>
+<h3 id="15-cấu-trúc-thư-mục">1.5. Cấu trúc thư mục</h3>
+<pre><code class="language-text">upl_lang/
+├── lexer.l              # định nghĩa token (Flex)
+├── parser.y             # văn phạm + hành động sinh AST (Bison)
+├── ast.h / ast.c        # AST, in AST, kiểm tra ngữ nghĩa + kiểu
+├── tac.h / tac.c        # sinh TAC dạng Quadruple, bảng kiểu biến
+├── jasmin.h / jasmin.c  # dịch TAC -&gt; Jasmin / JVM bytecode
+├── main.c               # điều phối các giai đoạn, xử lý cờ dòng lệnh
+├── Makefile
+├── run_tests.sh         # bộ kiểm thử CLI
+├── run_jvm.sh           # biên dịch + chạy các chương trình mẫu trên JVM
+├── collect_results.sh   # sinh kết quả thực tế và artifacts mẫu
+├── tests/
+│   ├── *.upl            # 12 chương trình kiểm thử
+│   ├── expected/*.out   # kết quả mong đợi khi chạy trên JVM
+│   └── actual/          # kết quả thực tế (sinh bởi collect_results.sh)
+├── example/             # TAC mẫu, .j, .class, javap, kết quả chạy mẫu
+└── docs/
+    ├── REPORT.md        # báo cáo này
+    ├── REPORT.pdf       # bản PDF
+    └── ...              # đề bài gốc</code></pre>
+<hr>
+<h2 id="2-kiến-trúc-trình-biên-dịch">2. Kiến trúc trình biên dịch</h2>
+<h3 id="21-sơ-đồ-pipeline">2.1. Sơ đồ pipeline</h3>
+<pre><code class="language-text">        Tệp nguồn .upl
+              │
+              ▼
+   ┌─────────────────────┐
+   │  lexer.l  (Flex)    │  token + số dòng + lexeme
+   └─────────────────────┘
+              │  token
+              ▼
+   ┌─────────────────────┐
+   │  parser.y (Bison)   │  văn phạm LALR(1), phục hồi lỗi
+   │  hành động mk_*()   │
+   └─────────────────────┘
+              │  con trỏ Node*
+              ▼
+   ┌─────────────────────┐
+   │  ast.c              │  in AST, semantic_check()
+   │  Scope / Sym        │  khai báo trước khi dùng + kiểm tra kiểu
+   └─────────────────────┘
+              │  AST hợp lệ
+              ▼
+   ┌─────────────────────┐
+   │  tac.c              │  duyệt AST -&gt; danh sách Quad
+   │  TacScope/TacVarInfo│  đổi tên theo scope, sinh temp/nhãn
+   └─────────────────────┘
+              │  danh sách Quadruple
+              ▼
+   ┌─────────────────────┐
+   │  jasmin.c           │  chọn lệnh JVM, cấp slot local
+   │  Local[]            │  quản lý ngăn xếp toán hạng
+   └─────────────────────┘
+              │  tệp .j (Jasmin)
+              ▼
+   ┌─────────────────────┐
+   │  jasmin + JVM       │
+   └─────────────────────┘
+              │
+              ▼
+        .class chạy được</code></pre>
+<h3 id="22-vai-trò-từng-tệp">2.2. Vai trò từng tệp</h3>
+<table><thead><tr>
+<th>Tệp</th>
+<th>Vai trò</th>
+</tr></thead><tbody>
+<tr>
+<td><code>lexer.l</code></td>
+<td>Nhận diện token, bỏ comment, đếm dòng, báo lỗi từ vựng</td>
+</tr>
+<tr>
+<td><code>parser.y</code></td>
+<td>Văn phạm phi ngữ cảnh, ưu tiên toán tử, phục hồi lỗi, gọi <code>mk_*</code></td>
+</tr>
+<tr>
+<td><code>ast.h</code></td>
+<td>Định nghĩa <code>NodeKind</code>, <code>Node</code>, <code>VarType</code>, khai báo API</td>
+</tr>
+<tr>
+<td><code>ast.c</code></td>
+<td>Tạo nút, nối danh sách, in cây, <code>semantic_check</code></td>
+</tr>
+<tr>
+<td><code>tac.h</code></td>
+<td>Định nghĩa <code>Quad</code>, <code>TacVarInfo</code>, API sinh TAC</td>
+</tr>
+<tr>
+<td><code>tac.c</code></td>
+<td>Sinh TAC, quản lý scope TAC, bảng kiểu biến nội bộ</td>
+</tr>
+<tr>
+<td><code>jasmin.h</code></td>
+<td>API <code>generate_jasmin</code></td>
+</tr>
+<tr>
+<td><code>jasmin.c</code></td>
+<td>Dịch từng Quad sang Jasmin, cấp phát slot, sinh prologue</td>
+</tr>
+<tr>
+<td><code>main.c</code></td>
+<td>Đọc cờ, gọi các giai đoạn, in kết quả, trả mã thoát</td>
+</tr>
+</tbody></table>
+<h3 id="23-xử-lý-lỗi-và-mã-thoát">2.3. Xử lý lỗi và mã thoát</h3>
+<ul>
+<li>Lỗi từ vựng: in ra <code>stderr</code>, tăng <code>lex_errors</code>.</li>
+<li>Lỗi cú pháp: <code>yyerror</code> in dòng và thông điệp, tăng <code>syntax_errors</code>.</li>
+<li>Lỗi ngữ nghĩa/kiểu: <code>sem_err</code> in ra <code>stderr</code>, tăng <code>sem_errors</code>.</li>
+<li>Nếu có bất kỳ lỗi nào: <strong>không</strong> in AST đầy đủ, <strong>không</strong> sinh TAC/Jasmin.</li>
+<li>Mã thoát: <code>0</code> nếu hợp lệ, <code>1</code> nếu có lỗi, <code>2</code> nếu không mở được tệp.</li>
+</ul>
+<hr>
+<h2 id="3-bộ-phân-tích-từ-vựng-và-cú-pháp">3. Bộ phân tích từ vựng và cú pháp</h2>
+<h3 id="31-token">3.1. Token</h3>
+<p>Các nhóm token chính trong <code>lexer.l</code>:</p>
+<table><thead><tr>
+<th>Nhóm</th>
+<th>Mẫu</th>
+<th>Token</th>
+</tr></thead><tbody>
+<tr>
+<td>Từ khóa</td>
+<td><code>begin end int bool float double char string if then else do while for print true false</code></td>
+<td><code>BEGIN_KW</code>, ...</td>
+</tr>
+<tr>
+<td>Định danh</td>
+<td><code>[a-zA-Z]+[0-9]*</code></td>
+<td><code>ID</code> (lexeme)</td>
+</tr>
+<tr>
+<td>Số nguyên</td>
+<td><code>[0-9]+</code></td>
+<td><code>NUM</code> (giá trị)</td>
+</tr>
+<tr>
+<td>Số thực</td>
+<td><code>REAL</code> (<code>1.5</code>, <code>25e-3</code>, ...)</td>
+<td><code>DOUBLE_LIT</code></td>
+</tr>
+<tr>
+<td>Số thực float</td>
+<td><code>REAL[fF]</code></td>
+<td><code>FLOAT_LIT</code></td>
+</tr>
+<tr>
+<td>Ký tự</td>
+<td><code>'a'</code>, <code>'\n'</code>, <code>'\''</code></td>
+<td><code>CHAR_LIT</code></td>
+</tr>
+<tr>
+<td>Chuỗi</td>
+<td><code>"..."</code> có escape</td>
+<td><code>STRING_LIT</code></td>
+</tr>
+<tr>
+<td>So sánh</td>
+<td><code>&gt; &gt;= &lt; &lt;= == !=</code></td>
+<td><code>&gt;</code> <code>GE</code> ...</td>
+</tr>
+<tr>
+<td>Dịch bit</td>
+<td><code>&lt;&lt; &gt;&gt; &lt;&lt;= &gt;&gt;=</code></td>
+<td><code>SHL</code>, <code>SHR</code>, <code>SHL_ASSIGN</code>, <code>SHR_ASSIGN</code></td>
+</tr>
+<tr>
+<td>Số học</td>
+<td><code>+ - * / % **</code></td>
+<td><code>'+'</code> ... <code>POW</code></td>
+</tr>
+<tr>
+<td>Logic/bit</td>
+<td>`&amp;&amp; \</td>
+<td>\</td>
+<td>! &amp; \</td>
+<td>^`</td>
+<td><code>AND</code>, <code>OR</code>, <code>'!'</code>, ...</td>
+</tr>
+<tr>
+<td>Câu lệnh</td>
+<td><code>; ( ) { }</code></td>
+<td>ký tự tương ứng</td>
+</tr>
+</tbody></table>
+<p>Lexer còn phát hiện:</p>
+<ul>
+<li>Định danh sai quy tắc (chữ số không ở cuối), ví dụ <code>a1b</code>.</li>
+<li>Số thực thiếu phần thập phân, ví dụ <code>3.</code>.</li>
+<li>Chuỗi/ký tự không đóng.</li>
+<li>Comment <code>/*</code> không có <code>*/</code>.</li>
+<li>Ký tự không hợp lệ.</li>
+</ul>
+<p>Mỗi token được gắn <code>yylloc.first_line = yylloc.last_line = line_num</code> để AST và thông báo lỗi có số dòng.</p>
+<h3 id="32-văn-phạm-và-ưu-tiên">3.2. Văn phạm và ưu tiên</h3>
+<p><code>parser.y</code> dùng văn phạm tương đương với đặc tả trong đề. Bảng ưu tiên từ thấp đến cao:</p>
+<table><thead><tr>
+<th>Mức</th>
+<th>Toán tử</th>
+<th>Kết hợp</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><code>if ... then ...</code> không <code>else</code> (<code>LOWER_THAN_ELSE</code>)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>else</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>`\</td>
+<td>\</td>
+<td>`</td>
+<td>trái</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>&amp;&amp;</code></td>
+<td>trái</td>
+</tr>
+<tr>
+<td>5</td>
+<td>`\</td>
+<td>`</td>
+<td>trái</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>^</code></td>
+<td>trái</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>&amp;</code></td>
+<td>trái</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>== != &lt; &gt; &lt;= &gt;=</code></td>
+<td>không kết hợp</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>&lt;&lt; &gt;&gt;</code></td>
+<td>trái</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>+ -</code></td>
+<td>trái</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>* / %</code></td>
+<td>trái</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>**</code></td>
+<td>phải</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>!</code> và <code>-</code> một ngôi (<code>UMINUS</code>)</td>
+<td>phải</td>
+</tr>
+</tbody></table>
+<p>Nhờ <code>%nonassoc LOWER_THAN_ELSE</code> đứng trước <code>%nonassoc ELSE</code>, <strong>dangling-else</strong> được giải quyết đúng: <code>else</code> gắn với <code>if</code> gần nhất. Ví dụ <code>tests/ex1_valid.upl</code> dòng 10:</p>
+<pre><code class="language-upl">if (x == 1) then if (a) then x = 0; else x = 5;</code></pre>
+<p>AST in ra cho thấy <code>else</code> thuộc <code>if (a)</code> bên trong.</p>
+<h3 id="33-phục-hồi-lỗi-cú-pháp">3.3. Phục hồi lỗi cú pháp</h3>
+<p>Các luật phục hồi trong <code>parser.y</code>:</p>
+<pre><code class="language-bison">stmt
+    : ... 
+    | error ';'   { $$ = NULL; yyerrok; }   /* bỏ đến ; rồi tiếp tục */
+    | error       { $$ = NULL; }             /* dừng ở đầu câu lệnh khác, } hoặc end */
+    ;
+
+paren_expr
+    : '(' expr ')'
+    | '(' error ')' { $$ = NULL; yyerrok; }
+    ;
+
+for_stmt
+    : FOR '(' init_for ';' opt_expr ';' opt_assign ')' stmt
+    | FOR '(' error ')' stmt { $$ = NULL; free_ast($5); yyerrok; }
+    ;</code></pre>
+<p>Nhờ đó một lần chạy có thể báo <strong>nhiều lỗi ở nhiều dòng</strong> (xem <code>tests/ex2_syntax_errors.upl</code>: 7 lỗi cú pháp).</p>
+<hr>
+<h2 id="4-cây-cú-pháp-trừu-tượng-ast">4. Cây cú pháp trừu tượng (AST)</h2>
+<h3 id="41-cấu-trúc-nút">4.1. Cấu trúc nút</h3>
+<pre><code class="language-c">typedef enum {
+    N_PROGRAM, N_BLOCK, N_DECL, N_ASSIGN, N_IF, N_DOWHILE, N_FOR, N_PRINT,
+    N_BINOP, N_UNOP, N_ID, N_NUM, N_BOOL, N_REAL, N_CHAR, N_STR
+} NodeKind;
+
+typedef struct Node {
+    NodeKind kind;
+    int line;
+    char *str;          /* tên biến / literal bool / lexeme */
+    const char *op;     /* toán tử */
+    int num;            /* giá trị số, hoặc kiểu của Decl */
+    struct Node *c[4];  /* các con */
+    struct Node *next;  /* câu lệnh kế tiếp trong danh sách */
+} Node;</code></pre>
+<p>Danh sách câu lệnh được nối bằng <code>next</code>; <code>c[0..3]</code> biểu diễn các thành phần:</p>
+<table><thead><tr>
+<th>Nút</th>
+<th><code>c[0]</code></th>
+<th><code>c[1]</code></th>
+<th><code>c[2]</code></th>
+<th><code>c[3]</code></th>
+</tr></thead><tbody>
+<tr>
+<td><code>N_PROGRAM</code>, <code>N_BLOCK</code></td>
+<td>danh sách câu lệnh</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>N_DECL</code></td>
+<td>biểu thức khởi tạo</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>N_ASSIGN</code></td>
+<td>vế phải</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>N_IF</code></td>
+<td>điều kiện</td>
+<td>nhánh then</td>
+<td>nhánh else (nếu có)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>N_DOWHILE</code></td>
+<td>thân</td>
+<td>điều kiện</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>N_FOR</code></td>
+<td>init</td>
+<td>cond</td>
+<td>update</td>
+<td>body</td>
+</tr>
+<tr>
+<td><code>N_PRINT</code></td>
+<td>biểu thức</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>N_BINOP</code></td>
+<td>trái</td>
+<td>phải</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>N_UNOP</code></td>
+<td>toán hạng</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>Ví dụ AST của <code>y = x * 2 + 1;</code>:</p>
+<pre><code class="language-text">Assign y =  (dòng 1)
+└── value: BinOp +
+    ├── BinOp *
+    │   ├── Id x
+    │   └── Num 2
+    └── Num 1</code></pre>
+<p><code>*</code> nằm sâu hơn <code>+</code> vì có độ ưu tiên cao hơn.</p>
+<h3 id="42-hàm-tạo-nút">4.2. Hàm tạo nút</h3>
+<p><code>ast.c</code> cung cấp <code>mk_program</code>, <code>mk_block</code>, <code>mk_decl</code>, <code>mk_assign</code>, <code>mk_if</code>, <code>mk_dowhile</code>, <code>mk_for</code>, <code>mk_print</code>, <code>mk_binop</code>, <code>mk_unop</code>, <code>mk_id</code>, <code>mk_num</code>, <code>mk_bool</code>, <code>mk_real</code>, <code>mk_char</code>, <code>mk_str</code>. Mỗi hàm cấp phát <code>Node</code>, gán <code>kind</code>, <code>line</code> và các con tương ứng.</p>
+<p>Các hành động trong <code>parser.y</code> là <strong>SDT dạng hậu tố</strong>: chạy ngay khi parser rút gọn sản phẩm, nên chỉ dùng thuộc tính tổng hợp — tương ứng SDD S-attributed trong đề.</p>
+<hr>
+<h2 id="5-bảng-ký-hiệu-symbol-table">5. Bảng ký hiệu (Symbol Table)</h2>
+<p>Trình biên dịch dùng <strong>ba bảng ký hiệu khác nhau</strong> ở ba giai đoạn, mỗi bảng phục vụ một mục đích.</p>
+<h3 id="51-bảng-ký-hiệu-ngữ-nghĩa-astc">5.1. Bảng ký hiệu ngữ nghĩa (<code>ast.c</code>)</h3>
+<pre><code class="language-c">typedef struct Sym  { char *name; int type; struct Sym *next; } Sym;
+typedef struct Scope { Sym *syms; struct Scope *up; } Scope;</code></pre>
+<ul>
+<li><code>Scope</code> là một <strong>ngăn xếp phạm vi</strong> liên kết qua <code>up</code>.</li>
+<li>Mỗi khối <code>{ ... }</code>, mỗi nhánh <code>if</code>/<code>else</code>, mỗi thân <code>do</code>/<code>for</code> mở một <code>Scope</code> mới (<code>push_scope</code>).</li>
+<li><code>declare</code>: thêm biến vào phạm vi trong cùng; nếu trùng tên trong <strong>cùng phạm vi</strong> → lỗi.</li>
+<li><code>lookup</code>: tìm từ phạm vi trong ra ngoài, cho phép <strong>che khuất</strong> (shadowing) hợp lệ.</li>
+<li><code>pop_scope</code>: giải phóng phạm vi khi ra khỏi khối.</li>
+</ul>
+<p>Các thao tác:</p>
+<table><thead><tr>
+<th>Hàm</th>
+<th>Ý nghĩa</th>
+</tr></thead><tbody>
+<tr>
+<td><code>push_scope()</code></td>
+<td>Mở phạm vi mới</td>
+</tr>
+<tr>
+<td><code>pop_scope()</code></td>
+<td>Đóng phạm vi hiện tại</td>
+</tr>
+<tr>
+<td><code>find_in(scope, name)</code></td>
+<td>Tìm trong đúng một phạm vi</td>
+</tr>
+<tr>
+<td><code>lookup(name)</code></td>
+<td>Tìm từ trong ra ngoài</td>
+</tr>
+<tr>
+<td><code>sem_err(kind, line, ...)</code></td>
+<td>In lỗi, tăng <code>sem_errors</code></td>
+</tr>
+</tbody></table>
+<h3 id="52-bảng-ký-hiệu-tac-tacc">5.2. Bảng ký hiệu TAC (<code>tac.c</code>)</h3>
+<p>Khi sinh TAC, cấu trúc khối lồng nhau bị làm phẳng. Nếu giữ nguyên tên biến sẽ xảy ra xung đột, nên TAC dùng bảng riêng:</p>
+<pre><code class="language-c">typedef struct TacSym {
+    char *orig_name;      /* tên gốc, vd: x */
+    char *internal_name;  /* tên nội bộ, vd: x_0, x_2 */
+    int type;
+    struct TacSym *next;
+} TacSym;
+
+typedef struct TacScope {
+    int scope_id;
+    TacSym *syms;
+    struct TacScope *up;
+} TacScope;</code></pre>
+<p>Quy tắc đổi tên:</p>
+<ul>
+<li>Mỗi phạm vi có <code>scope_id</code> tăng dần: chương trình = 0, mỗi khối/nhánh/thân vòng lặp tiếp theo tăng 1.</li>
+<li>Biến nguồn <code>x</code> khai báo ở phạm vi <code>k</code> → tên nội bộ <code>x_k</code>.</li>
+<li>Biến tạm sinh tự động: <code>t0</code>, <code>t1</code>, ... qua <code>new_temp(type)</code>.</li>
+<li>Nhãn sinh tự động: <code>L0</code>, <code>L1</code>, ... qua <code>new_label()</code>.</li>
+</ul>
+<p>Ví dụ <code>tests/ex12_codegen.upl</code>:</p>
+<pre><code class="language-upl">int x = 7;
+{
+    int x = 100;   // che biến ngoài
+    print(x);
+}
+print(x);</code></pre>
+<p>TAC sinh ra <code>x_0</code> cho biến ngoài và <code>x_1</code> cho biến trong khối, nhờ đó hai biến không xung đột.</p>
+<h3 id="53-bảng-kiểu-biến-tac-tacvarinfo">5.3. Bảng kiểu biến TAC (<code>TacVarInfo</code>)</h3>
+<p>TAC không mang khai báo kiểu. Vì vậy <code>tac.c</code> duy trì song song:</p>
+<pre><code class="language-c">typedef struct TacVarInfo {
+    char *name;   /* x_0, t0, ... */
+    int type;     /* T_INT, T_BOOL, T_FLOAT, T_DOUBLE, T_CHAR, T_STRING */
+    struct TacVarInfo *next;
+} TacVarInfo;</code></pre>
+<ul>
+<li><code>register_var_type(name, type)</code> được gọi khi khai báo biến và khi tạo temp.</li>
+<li><code>tac_get_var_type(name)</code> cho phép <code>jasmin.c</code> chọn đúng lệnh JVM.</li>
+<li><code>tac_get_var_table()</code> trả về toàn bộ bảng để cấp phát local slot.</li>
+</ul>
+<h3 id="54-bảng-local-jvm-jasminc">5.4. Bảng local JVM (<code>jasmin.c</code>)</h3>
+<pre><code class="language-c">typedef struct { char *name; int type; int index; } Local;
+static Local *locals;
+static int n_locals, next_index;</code></pre>
+<p>Bảng này là kết quả ánh xạ từ <code>TacVarInfo</code> sang chỉ số slot, trình bày chi tiết ở mục 9.</p>
+<hr>
+<h2 id="6-các-quy-tắc-ngữ-nghĩa">6. Các quy tắc ngữ nghĩa</h2>
+<h3 id="61-quy-tắc-khai-báo">6.1. Quy tắc khai báo</h3>
+<table><thead><tr>
+<th>Quy tắc</th>
+<th>Cách kiểm tra</th>
+<th>Thông báo</th>
+</tr></thead><tbody>
+<tr>
+<td>Biến phải khai báo trước khi dùng</td>
+<td><code>type_of(N_ID)</code> gọi <code>lookup</code></td>
+<td><code>biến 'x' được dùng khi chưa khai báo</code></td>
+</tr>
+<tr>
+<td>Biến phải khai báo trước khi gán</td>
+<td><code>check_stmt(N_ASSIGN)</code> gọi <code>lookup</code></td>
+<td><code>biến 'x' được gán khi chưa khai báo</code></td>
+</tr>
+<tr>
+<td>Không khai báo trùng trong cùng phạm vi</td>
+<td><code>find_in(cur, name)</code></td>
+<td><code>biến 'x' đã được khai báo trong phạm vi này</code></td>
+</tr>
+<tr>
+<td>Khởi tạo được kiểm tra <strong>trước</strong> khi khai báo</td>
+<td><code>type_of(init)</code> trước <code>declare</code></td>
+<td><code>int x = x + 1;</code> báo lỗi <code>x</code> chưa khai báo</td>
+</tr>
+<tr>
+<td>Che khuất ở phạm vi trong được phép</td>
+<td><code>lookup</code> từ trong ra ngoài</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h3 id="62-hệ-thống-kiểu">6.2. Hệ thống kiểu</h3>
+<p>Các kiểu: <code>int</code>, <code>bool</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>string</code>.</p>
+<p>Quy ước:</p>
+<ul>
+<li><code>char</code> được dùng như số nguyên trong ngữ cảnh số học (<code>is_intl</code> = <code>int</code> hoặc <code>char</code>).</li>
+<li>Thứ tự nới rộng: <code>int &lt; float &lt; double</code>.</li>
+<li><code>arith_type(a, b)</code> trả về kiểu rộng hơn; <code>char</code> được nâng thành <code>int</code>.</li>
+</ul>
+<h3 id="63-luật-kiểu-của-toán-tử">6.3. Luật kiểu của toán tử</h3>
+<table><thead><tr>
+<th>Toán tử</th>
+<th>Kiểu toán hạng yêu cầu</th>
+<th>Kiểu kết quả</th>
+</tr></thead><tbody>
+<tr>
+<td><code>+</code></td>
+<td>số với số</td>
+<td><code>widen(a, b)</code></td>
+</tr>
+<tr>
+<td><code>+</code></td>
+<td><code>string</code> với <code>string</code></td>
+<td><code>string</code> (nối chuỗi)</td>
+</tr>
+<tr>
+<td><code>- * / **</code></td>
+<td>số với số</td>
+<td><code>widen(a, b)</code></td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td><code>int</code>/<code>char</code> với <code>int</code>/<code>char</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>&lt;&lt; &gt;&gt;</code></td>
+<td><code>int</code>/<code>char</code> với <code>int</code>/<code>char</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td>`&amp; \</td>
+<td>^`</td>
+<td><code>bool</code> với <code>bool</code></td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td>`&amp; \</td>
+<td>^`</td>
+<td><code>int</code>/<code>char</code> với <code>int</code>/<code>char</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>== !=</code></td>
+<td>cùng kiểu, hoặc cả hai là số</td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>&lt; &gt; &lt;= &gt;=</code></td>
+<td>cả hai là số, hoặc <code>string</code> với <code>string</code></td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td>`&amp;&amp; \</td>
+<td>\</td>
+<td>`</td>
+<td><code>bool</code> với <code>bool</code></td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td><code>bool</code></td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>-</code> một ngôi</td>
+<td>số</td>
+<td>cùng kiểu (<code>char</code> → <code>int</code>)</td>
+</tr>
+</tbody></table>
+<h3 id="64-quy-tắc-gán-assignabledst-src">6.4. Quy tắc gán <code>assignable(dst, src)</code></h3>
+<table><thead><tr>
+<th><code>dst</code></th>
+<th>Nhận được từ</th>
+</tr></thead><tbody>
+<tr>
+<td><code>int</code></td>
+<td><code>int</code>, <code>char</code></td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td><code>float</code>, <code>int</code>, <code>char</code></td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td><code>double</code>, <code>float</code>, <code>int</code>, <code>char</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td>chỉ <code>bool</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>chỉ <code>char</code></td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td>chỉ <code>string</code></td>
+</tr>
+</tbody></table>
+<p>Ví dụ sai: <code>int i = 1.5;</code> → <code>không thể gán giá trị kiểu double cho biến 'i'</code>.</p>
+<h3 id="65-điều-kiện-và-gán-kết-hợp">6.5. Điều kiện và gán kết hợp</h3>
+<ul>
+<li>Điều kiện của <code>if</code>, <code>do-while</code>, phần <code>cond</code> của <code>for</code> phải là <code>bool</code>:</li>
+</ul>
+<p>``<code>text Lỗi kiểu (dòng 11): điều kiện của if phải là bool, nhận được int </code>``</p>
+<ul>
+<li><code>&lt;&lt;=</code> và <code>&gt;&gt;=</code> chỉ dùng cho <code>int</code>/<code>char</code>; cả biến đích và vế phải phải là <code>int</code>/<code>char</code>.</li>
+<li><code>print(e)</code> chấp nhận mọi kiểu; kiểu của <code>e</code> được lưu vào <code>Quad.result_type</code> để chọn <code>println</code> đúng.</li>
+</ul>
+<h3 id="66-ví-dụ-kiểm-tra-ngữ-nghĩa">6.6. Ví dụ kiểm tra ngữ nghĩa</h3>
+<p><code>tests/ex10_type_errors.upl</code> tạo <strong>14 lỗi</strong>:</p>
+<pre><code class="language-text">Lỗi kiểu (dòng 2): không thể gán giá trị kiểu double cho biến 'i'
+Lỗi ngữ nghĩa (dòng 12): biến 'chuakhaibao' được gán khi chưa khai báo
+Lỗi kiểu (dòng 13): toán tử '&lt;&lt;=' chỉ dùng cho int/char (biến 'f')
+Lỗi kiểu (dòng 14): toán tử '%' không áp dụng được cho các kiểu (double, int)
+...
+Kết quả: 0 lỗi từ vựng, 0 lỗi cú pháp, 14 lỗi ngữ nghĩa/kiểu.</code></pre>
+<p><code>tests/ex11_types_semantic_ok.upl</code> kiểm tra các trường hợp hợp lệ: nới rộng <code>int → float → double</code>, <code>char</code> trong số học, nối chuỗi, so sánh chuỗi, biểu thức bool lồng nhau.</p>
+<hr>
+<h2 id="7-biểu-diễn-mã-trung-gian-tac">7. Biểu diễn mã trung gian TAC</h2>
+<h3 id="71-cấu-trúc-quadruple">7.1. Cấu trúc Quadruple</h3>
+<pre><code class="language-c">typedef struct Quad {
+    char *op;           /* mã lệnh / toán tử */
+    char *arg1;         /* toán hạng 1 */
+    char *arg2;         /* toán hạng 2 (NULL nếu không có) */
+    char *result;       /* biến đích hoặc nhãn đích */
+    int result_type;    /* kiểu của result (T_INT, T_BOOL, ...) */
+    struct Quad *next;
+} Quad;</code></pre>
+<p>TAC được lưu dưới dạng <strong>danh sách liên kết</strong> các bộ tứ, đúng thứ tự thực thi.</p>
+<h3 id="72-tập-lệnh-tac">7.2. Tập lệnh TAC</h3>
+<table><thead><tr>
+<th>Nhóm</th>
+<th>Bộ tứ <code>(op, arg1, arg2, result)</code></th>
+<th>Dạng văn bản</th>
+<th>Ví dụ</th>
+</tr></thead><tbody>
+<tr>
+<td>Gán</td>
+<td><code>("=", arg1, NULL, result)</code></td>
+<td><code>result = arg1</code></td>
+<td><code>x_0 = 10</code></td>
+</tr>
+<tr>
+<td>Hai ngôi</td>
+<td><code>(op, arg1, arg2, result)</code></td>
+<td><code>result = arg1 op arg2</code></td>
+<td><code>t0 = a_0 + b_0</code></td>
+</tr>
+<tr>
+<td>Một ngôi</td>
+<td><code>(op, arg1, NULL, result)</code></td>
+<td><code>result = op arg1</code></td>
+<td><code>t1 = - x_0</code>, <code>t2 = ! a_0</code></td>
+</tr>
+<tr>
+<td>Gán dịch bit</td>
+<td><code>("&lt;&lt;", target, rhs, tmp)</code> + <code>("=", tmp, NULL, target)</code></td>
+<td><code>tmp = target &lt;&lt; rhs</code> / <code>target = tmp</code></td>
+<td><code>x_0 &lt;&lt;= 2</code></td>
+</tr>
+<tr>
+<td>Nhãn</td>
+<td><code>("label", NULL, NULL, L)</code></td>
+<td><code>L:</code></td>
+<td><code>L0:</code></td>
+</tr>
+<tr>
+<td>Nhảy</td>
+<td><code>("goto", NULL, NULL, L)</code></td>
+<td><code>goto L</code></td>
+<td><code>goto L1</code></td>
+</tr>
+<tr>
+<td>Nhảy nếu sai</td>
+<td><code>("ifFalse", cond, NULL, L)</code></td>
+<td><code>ifFalse cond goto L</code></td>
+<td><code>ifFalse t3 goto L1</code></td>
+</tr>
+<tr>
+<td>Nhảy nếu đúng</td>
+<td><code>("if", cond, NULL, L)</code></td>
+<td><code>if cond goto L</code></td>
+<td><code>if t3 goto L0</code></td>
+</tr>
+<tr>
+<td>In</td>
+<td><code>("print", arg1, NULL, NULL)</code></td>
+<td><code>print arg1</code></td>
+<td><code>print x_0</code></td>
+</tr>
+</tbody></table>
+<p>Các toán tử hai ngôi được hỗ trợ: <code>+ - * / % ** &lt;&lt; &gt;&gt; &amp; | ^ &amp;&amp; || == != &lt; &gt; &lt;= &gt;=</code>.</p>
+<p><code>result_type</code> giữ kiểu của kết quả (hoặc kiểu của biểu thức cần in với lệnh <code>print</code>). Với các lệnh không trả về giá trị (<code>label</code>, <code>goto</code>, <code>if</code>, <code>ifFalse</code>), <code>result_type = T_ERR</code>.</p>
+<h3 id="73-sinh-tac-cho-cấu-trúc-điều-khiển">7.3. Sinh TAC cho cấu trúc điều khiển</h3>
+<p><strong>if không else:</strong></p>
+<pre><code class="language-text">&lt;cond -&gt; t&gt;
+ifFalse t goto L_end
+&lt;khối then&gt;
+L_end:</code></pre>
+<p><strong>if có else:</strong></p>
+<pre><code class="language-text">&lt;cond -&gt; t&gt;
+ifFalse t goto L_else
+&lt;khối then&gt;
+goto L_end
+L_else:
+&lt;khối else&gt;
+L_end:</code></pre>
+<p><strong>do-while:</strong></p>
+<pre><code class="language-text">L_start:
+&lt;thân&gt;
+&lt;cond -&gt; t&gt;
+if t goto L_start</code></pre>
+<p><strong>for:</strong></p>
+<pre><code class="language-text">&lt;init&gt;
+L_cond:
+&lt;cond -&gt; t&gt;              (nếu có)
+ifFalse t goto L_end
+&lt;thân&gt;
+&lt;update&gt;
+goto L_cond
+L_end:</code></pre>
+<p>Trong mã nguồn, các khuôn mẫu này nằm ở <code>gen_stmt</code> trong <code>tac.c</code>.</p>
+<h3 id="74-sinh-biểu-thức">7.4. Sinh biểu thức</h3>
+<p><code>gen_expr</code> duyệt AST theo thứ tự sau:</p>
+<ul>
+<li><code>N_ID</code> → tra <code>TacSym</code>, trả về tên nội bộ.</li>
+<li><code>N_NUM</code> → chuỗi số.</li>
+<li><code>N_BOOL</code> → <code>1</code> / <code>0</code>.</li>
+<li><code>N_REAL</code>, <code>N_CHAR</code>, <code>N_STR</code> → giữ lexeme.</li>
+<li><code>N_UNOP</code> → sinh temp, emit <code>(op, value, NULL, temp)</code>.</li>
+<li><code>N_BINOP</code> → sinh TAC cho trái, phải, sinh temp, emit <code>(op, left, right, temp)</code>.</li>
+</ul>
+<p>Kiểu của temp được suy bằng <code>infer_expr_type</code>, đồng bộ với luật kiểu ở <code>ast.c</code>.</p>
+<h3 id="75-ví-dụ-tac">7.5. Ví dụ TAC</h3>
+<p>Với chương trình:</p>
+<pre><code class="language-upl">begin
+    int x = 1;
+    int y = x + 2 * 3;
+    bool a = x &gt;= y;
+    print(y);
+end</code></pre>
+<p>TAC sinh ra:</p>
+<pre><code class="language-text">    x_0 = 1
+    t0 = 2 * 3
+    t1 = x_0 + t0
+    y_0 = t1
+    t2 = x_0 &gt;= y_0
+    a_0 = t2
+    print y_0</code></pre>
+<p>Dạng bảng bộ tứ (trích từ <code>--tac</code>):</p>
+<pre><code class="language-text">Idx   | Op       | Arg1       | Arg2       | Result     | Type
+------------------------------------------------------------------
+0     | =        | 1          | -          | x_0        | int
+1     | *        | 2          | 3          | t0         | int
+2     | +        | x_0        | t0         | t1         | int
+...</code></pre>
+<hr>
+<h2 id="8-dịch-tac-sang-lệnh-jvm-jasmin">8. Dịch TAC sang lệnh JVM (Jasmin)</h2>
+<h3 id="81-phân-lớp-kiểu">8.1. Phân lớp kiểu</h3>
+<p><code>jasmin.c</code> gom kiểu UPL thành bốn "lớp" JVM:</p>
+<table><thead><tr>
+<th>Lớp</th>
+<th>Kiểu UPL</th>
+<th>Load/Store</th>
+<th>Số slot</th>
+</tr></thead><tbody>
+<tr>
+<td><code>I</code></td>
+<td><code>int</code>, <code>bool</code>, <code>char</code></td>
+<td><code>iload</code> / <code>istore</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>F</code></td>
+<td><code>float</code></td>
+<td><code>fload</code> / <code>fstore</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td><code>double</code></td>
+<td><code>dload</code> / <code>dstore</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>A</code></td>
+<td><code>string</code></td>
+<td><code>aload</code> / <code>astore</code></td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>Descriptor cho <code>println</code>:</p>
+<table><thead><tr>
+<th>Kiểu</th>
+<th>Descriptor</th>
+</tr></thead><tbody>
+<tr>
+<td><code>int</code></td>
+<td><code>I</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>Z</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td><code>C</code></td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td><code>F</code></td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td><code>D</code></td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td><code>Ljava/lang/String;</code></td>
+</tr>
+</tbody></table>
+<h3 id="82-bảng-dịch-lệnh">8.2. Bảng dịch lệnh</h3>
+<table><thead><tr>
+<th>TAC</th>
+<th>Jasmin / JVM</th>
+</tr></thead><tbody>
+<tr>
+<td><code>x = 5</code></td>
+<td><code>iconst_5</code> (hoặc <code>bipush</code>/<code>sipush</code>/<code>ldc</code>) + <code>istore slot(x)</code></td>
+</tr>
+<tr>
+<td><code>x = 2.5</code></td>
+<td><code>ldc2_w 2.5</code> + <code>dstore slot(x)</code></td>
+</tr>
+<tr>
+<td><code>t = a + b</code> (int)</td>
+<td><code>iload a</code> / <code>iload b</code> / <code>iadd</code> / <code>istore t</code></td>
+</tr>
+<tr>
+<td><code>t = a + b</code> (float/double)</td>
+<td><code>fload</code>/<code>dload</code> + <code>fadd</code>/<code>dadd</code></td>
+</tr>
+<tr>
+<td><code>t = a - b</code></td>
+<td><code>isub</code> / <code>fsub</code> / <code>dsub</code></td>
+</tr>
+<tr>
+<td><code>t = a * b</code></td>
+<td><code>imul</code> / <code>fmul</code> / <code>dmul</code></td>
+</tr>
+<tr>
+<td><code>t = a / b</code></td>
+<td><code>idiv</code> / <code>fdiv</code> / <code>ddiv</code></td>
+</tr>
+<tr>
+<td><code>t = a % b</code></td>
+<td><code>irem</code> / <code>frem</code> / <code>drem</code></td>
+</tr>
+<tr>
+<td><code>t = a ** b</code></td>
+<td><code>Math.pow(DD)D</code> + ép kiểu về kiểu kết quả</td>
+</tr>
+<tr>
+<td><code>t = a &lt;&lt; b</code></td>
+<td><code>ishl</code></td>
+</tr>
+<tr>
+<td><code>t = a &gt;&gt; b</code></td>
+<td><code>ishr</code></td>
+</tr>
+<tr>
+<td><code>t = a &amp; b</code></td>
+<td><code>iand</code></td>
+</tr>
+<tr>
+<td>`t = a \</td>
+<td>b`</td>
+<td><code>ior</code></td>
+</tr>
+<tr>
+<td><code>t = a ^ b</code></td>
+<td><code>ixor</code></td>
+</tr>
+<tr>
+<td><code>t = a &amp;&amp; b</code></td>
+<td><code>iand</code> (bool biểu diễn 0/1)</td>
+</tr>
+<tr>
+<td>`t = a \</td>
+<td>\</td>
+<td>b`</td>
+<td><code>ior</code> (bool biểu diễn 0/1)</td>
+</tr>
+<tr>
+<td><code>t = -a</code></td>
+<td><code>ineg</code> / <code>fneg</code> / <code>dneg</code></td>
+</tr>
+<tr>
+<td><code>t = !a</code></td>
+<td><code>iconst_1</code> + <code>ixor</code></td>
+</tr>
+<tr>
+<td><code>print x</code></td>
+<td><code>getstatic System.out</code> + load + <code>println(desc)</code></td>
+</tr>
+</tbody></table>
+<h3 id="83-so-sánh">8.3. So sánh</h3>
+<p>Với số nguyên:</p>
+<pre><code class="language-text">iload a
+iload b
+if_icmplt CMP0_T
+iconst_0
+goto CMP0_E
+CMP0_T:
+iconst_1
+CMP0_E:
+istore t</code></pre>
+<p>Với <code>float</code>/<code>double</code>, dùng <code>fcmpg/fcmpl</code> hoặc <code>dcmpg/dcmpl</code> rồi <code>iflt/ifgt/...</code>. Việc chọn <code>g</code>/<code>l</code> đảm bảo NaN cho kết quả sai như Java.</p>
+<p>Với <code>string</code>:</p>
+<ul>
+<li><code>==</code> → <code>String.equals(Object)Z</code>.</li>
+<li><code>!=</code> → <code>String.equals</code> + <code>iconst_1</code> + <code>ixor</code>.</li>
+</ul>
+<h3 id="84-nối-chuỗi">8.4. Nối chuỗi</h3>
+<p>TAC <code>t = a + b</code> với <code>result_type = string</code> được dịch thành:</p>
+<pre><code class="language-text">new java/lang/StringBuilder
+dup
+invokespecial java/lang/StringBuilder/&lt;init&gt;()V
+&lt;load a&gt;
+invokevirtual java/lang/StringBuilder/append(...)Ljava/lang/StringBuilder;
+&lt;load b&gt;
+invokevirtual java/lang/StringBuilder/append(...)Ljava/lang/StringBuilder;
+invokevirtual java/lang/StringBuilder/toString()Ljava/lang/String;
+astore t</code></pre>
+<h3 id="85-ép-kiểu">8.5. Ép kiểu</h3>
+<p>Khi toán hạng có kiểu khác kiểu đích, <code>emit_conv</code> phát lệnh:</p>
+<table><thead><tr>
+<th>Từ → Đến</th>
+<th>Lệnh</th>
+</tr></thead><tbody>
+<tr>
+<td>int → float</td>
+<td><code>i2f</code></td>
+</tr>
+<tr>
+<td>int → double</td>
+<td><code>i2d</code></td>
+</tr>
+<tr>
+<td>float → double</td>
+<td><code>f2d</code></td>
+</tr>
+<tr>
+<td>double → float</td>
+<td><code>d2f</code></td>
+</tr>
+<tr>
+<td>float → int</td>
+<td><code>f2i</code></td>
+</tr>
+<tr>
+<td>double → int</td>
+<td><code>d2i</code></td>
+</tr>
+</tbody></table>
+<h3 id="86-khung-lớp-java">8.6. Khung lớp Java</h3>
+<p>Mỗi chương trình UPL sinh một lớp công khai với:</p>
+<pre><code class="language-jasmin">.class public &lt;TênLớp&gt;
+.super java/lang/Object
+
+.method public &lt;init&gt;()V
+    aload_0
+    invokespecial java/lang/Object/&lt;init&gt;()V
+    return
+.end method
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 16
+    .limit locals &lt;N&gt;
+    ...
+    return
+.end method</code></pre>
+<p>Tên lớp lấy từ tên tệp <code>.j</code> (hoặc <code>--class</code>).</p>
+<h3 id="87-khởi-tạo-local-mặc-định">8.7. Khởi tạo local mặc định</h3>
+<p>Để JVM verifier không báo lỗi khi biến được khai báo nhưng không khởi tạo, prologue khởi tạo <strong>mọi</strong> local:</p>
+<table><thead><tr>
+<th>Kiểu</th>
+<th>Giá trị mặc định</th>
+<th>Lệnh</th>
+</tr></thead><tbody>
+<tr>
+<td><code>int</code>, <code>bool</code>, <code>char</code></td>
+<td>0</td>
+<td><code>iconst_0</code> + <code>istore</code></td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td>0.0</td>
+<td><code>fconst_0</code> + <code>fstore</code></td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>0.0</td>
+<td><code>dconst_0</code> + <code>dstore</code></td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td><code>""</code></td>
+<td><code>ldc ""</code> + <code>astore</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="9-ánh-xạ-local-slot">9. Ánh xạ local slot</h2>
+<h3 id="91-thuật-toán">9.1. Thuật toán</h3>
+<p>Trong <code>jasmin.c</code>, hàm <code>build_locals()</code>:</p>
+<ol>
+<li>Đếm số phần tử của <code>TacVarInfo</code>.</li>
+<li>Duyệt bảng theo <strong>thứ tự khai báo</strong> (bảng được chèn đầu, nên duyệt ngược).</li>
+<li>Slot 0 dành cho tham số <code>String[] args</code> của <code>main</code>.</li>
+<li><code>next_index</code> bắt đầu từ 1.</li>
+<li>Với mỗi biến:</li>
+</ol>
+<ul>
+<li><code>slot = next_index</code>.</li>
+<li><code>next_index += slots(type)</code>, trong đó <code>slots = 2</code> nếu <code>double</code>, ngược lại <code>1</code>.</li>
+</ul>
+<ol>
+<li><code>.limit locals</code> = <code>next_index</code>.</li>
+</ol>
+<p>Mã giả:</p>
+<pre><code class="language-text">next_index = 1
+for each var in declaration_order:
+    local[var].index = next_index
+    next_index += (type == double ? 2 : 1)
+.limit locals next_index</code></pre>
+<h3 id="92-ví-dụ">9.2. Ví dụ</h3>
+<p>Chương trình <code>example/slot_demo.upl</code>:</p>
+<pre><code class="language-upl">begin
+    int    a = 10;
+    double d = 2.5;
+    char   c = 'A';
+    bool   f = true;
+    string s = "hi";
+    ...
+end</code></pre>
+<p>Bảng slot:</p>
+<table><thead><tr>
+<th>Biến TAC</th>
+<th>Kiểu</th>
+<th>Slot</th>
+<th>Số slot</th>
+</tr></thead><tbody>
+<tr>
+<td><code>args</code></td>
+<td><code>String[]</code></td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>a_0</code></td>
+<td>int</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>d_0</code></td>
+<td>double</td>
+<td>2</td>
+<td>2 (slot 2 và 3)</td>
+</tr>
+<tr>
+<td><code>c_0</code></td>
+<td>char</td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>f_0</code></td>
+<td>bool</td>
+<td>5</td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>s_0</code></td>
+<td>string</td>
+<td>6</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>Do đó <code>.limit locals 7</code>. Trích <code>example/slot_demo.j</code>:</p>
+<pre><code class="language-jasmin">.method public static main([Ljava/lang/String;)V
+    .limit stack 16
+    .limit locals 7
+
+    ; --- khởi tạo giá trị mặc định cho các biến ---
+    iconst_0
+    istore 1    ; a_0 : int
+    dconst_0
+    dstore 2    ; d_0 : double
+    iconst_0
+    istore 4    ; c_0 : char
+    iconst_0
+    istore 5    ; f_0 : bool
+    ldc ""
+    astore 6    ; s_0 : string</code></pre>
+<p>Chú ý: <code>d_0</code> chiếm slot 2 và 3, nên biến kế tiếp <code>c_0</code> bắt đầu ở slot 4.</p>
+<h3 id="93-nhận-xét">9.3. Nhận xét</h3>
+<ul>
+<li>Cách cấp phát này đơn giản, đúng và ổn định vì TAC đã làm phẳng mọi scope; mỗi tên nội bộ là duy nhất.</li>
+<li>Biến tạm cũng được cấp slot riêng. Với chương trình lớn, số local tăng theo số temp; có thể tối ưu bằng tái sử dụng slot theo liveness (ngoài phạm vi đồ án).</li>
+<li><code>double</code> chiếm 2 slot theo đúng đặc tả JVM.</li>
+</ul>
+<hr>
+<h2 id="10-quản-lý-ngăn-xếp-toán-hạng">10. Quản lý ngăn xếp toán hạng</h2>
+<h3 id="101-nguyên-tắc">10.1. Nguyên tắc</h3>
+<p>JVM là máy ngăn xếp: mỗi lệnh đẩy/pop toán hạng. Bộ sinh mã dịch <strong>từng Quad độc lập</strong> theo khuôn mẫu:</p>
+<pre><code class="language-text">&lt;đẩy toán hạng 1&gt;
+&lt;đẩy toán hạng 2&gt;
+&lt;lệnh toán tử&gt;        ; pop 2, push 1
+&lt;store kết quả&gt;       ; pop 1</code></pre>
+<p>Sau mỗi Quad, độ sâu ngăn xếp trở về 0. Nhờ đó:</p>
+<ul>
+<li>Các nhãn (<code>label</code>) luôn là điểm ngăn xếp rỗng.</li>
+<li>Nhảy có điều kiện/không điều kiện không mang giá trị trên stack.</li>
+<li>Có thể nối các basic block an toàn.</li>
+</ul>
+<h3 id="102-độ-sâu-tối-đa">10.2. Độ sâu tối đa</h3>
+<table><thead><tr>
+<th>Quad</th>
+<th>Chuỗi lệnh</th>
+<th>Độ sâu tối đa</th>
+</tr></thead><tbody>
+<tr>
+<td>Gán</td>
+<td>load (1) → store (0)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Hai ngôi</td>
+<td>load (1) → load (2) → op (1) → store (0)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>So sánh</td>
+<td>load (1) → load (2) → cmp (1) → nhánh</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>print</code></td>
+<td><code>getstatic</code> (1) → load (2) → <code>println</code> (0)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Nối chuỗi</td>
+<td><code>new</code> (1) → <code>dup</code> (2) → <code>&lt;init&gt;</code> (1) → load (2) → <code>append</code> (1) ... → <code>store</code> (0)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Nhảy</td>
+<td>load (1) → <code>ifXX</code> (0)</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<p>Vì vậy <code>.limit stack 16</code> là <strong>dư an toàn</strong>. Có thể tính chính xác max stack bằng một pass phân tích, nhưng với TAC phẳng hiện tại, cận 2 là đủ; 16 giúp tránh lỗi verifier khi mở rộng mã.</p>
+<h3 id="103-ví-dụ-so-sánh">10.3. Ví dụ: so sánh</h3>
+<p>TAC:</p>
+<pre><code class="language-text">t3 = i_1 &lt; 10
+ifFalse t3 goto L1</code></pre>
+<p>Jasmin:</p>
+<pre><code class="language-jasmin">    iload 7              ; i_1
+    bipush 10
+    if_icmplt CMP0_T
+    iconst_0
+    goto CMP0_E
+CMP0_T:
+    iconst_1
+CMP0_E:
+    istore 9             ; t3
+    ...
+    iload 9
+    ifeq L1</code></pre>
+<p>Ngăn xếp:</p>
+<ol>
+<li><code>iload</code> → [i]</li>
+<li><code>bipush</code> → [i, 10]</li>
+<li><code>if_icmplt</code> pop 2 → []</li>
+<li><code>iconst_0</code>/<code>iconst_1</code> → [0/1]</li>
+<li><code>istore</code> pop 1 → []</li>
+<li><code>iload t3</code> → [t3]</li>
+<li><code>ifeq</code> pop 1 → []</li>
+</ol>
+<h3 id="104-ví-dụ-nối-chuỗi">10.4. Ví dụ: nối chuỗi</h3>
+<p>Với <code>s = s + "cd"</code>:</p>
+<pre><code class="language-jasmin">    new java/lang/StringBuilder
+    dup
+    invokespecial java/lang/StringBuilder/&lt;init&gt;()V
+    aload 6
+    invokevirtual java/lang/StringBuilder/append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    ldc "cd"
+    invokevirtual java/lang/StringBuilder/append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invokevirtual java/lang/StringBuilder/toString()Ljava/lang/String;
+    astore 6</code></pre>
+<p>Mỗi <code>append</code> pop đối tượng StringBuilder và giá trị, rồi đẩy lại StringBuilder; cuối cùng <code>toString</code> đẩy String và <code>astore</code> lưu.</p>
+<h3 id="105-ví-dụ-in">10.5. Ví dụ: in</h3>
+<pre><code class="language-jasmin">    getstatic java/lang/System/out Ljava/io/PrintStream;
+    iload 1
+    invokevirtual java/io/PrintStream/println(I)V</code></pre>
+<p><code>getstatic</code> đẩy <code>PrintStream</code>, <code>iload</code> đẩy giá trị, <code>println</code> pop cả hai. Descriptor <code>(I)V</code> được chọn theo <code>result_type</code> của Quad <code>print</code>.</p>
+<hr>
+<h2 id="11-bộ-kiểm-thử-và-kết-quả">11. Bộ kiểm thử và kết quả</h2>
+<h3 id="111-cách-chạy">11.1. Cách chạy</h3>
+<pre><code class="language-bash">./run_tests.sh              # tổng quan PASS/FAIL
+./run_tests.sh -v           # in đầy đủ lệnh, log, mã thoát, điều kiện
+./run_tests.sh -v -s        # kèm mã nguồn UPL có số dòng
+./run_tests.sh -v ex2       # chỉ chạy test có tên chứa "ex2"
+./run_jvm.sh                # biên dịch .j -&gt; .class và chạy 3 chương trình</code></pre>
+<p>Mỗi ca trong <code>run_tests.sh</code> kiểm tra:</p>
+<ol>
+<li><strong>Mã thoát</strong> đúng mong đợi (<code>0</code> hợp lệ, <code>1</code> có lỗi).</li>
+<li><strong>Chuỗi kết quả</strong> bắt buộc xuất hiện trong stdout/stderr.</li>
+</ol>
+<h3 id="112-danh-sách-ca-kiểm-thử">11.2. Danh sách ca kiểm thử</h3>
+<table><thead><tr>
+<th>#</th>
+<th>Tệp</th>
+<th>Nội dung</th>
+<th>Mong đợi</th>
+<th>Thực tế</th>
+<th>KQ</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td><code>ex1_valid.upl</code></td>
+<td>Chương trình hợp lệ tổng hợp: if/else lồng, for, do-while, <code>**</code>, <code>&lt;&lt;=</code></td>
+<td>exit 0, in AST, <code>chương trình hợp lệ</code></td>
+<td>exit 0, AST đầy đủ, <code>Kết quả: chương trình hợp lệ.</code></td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ex2_syntax_errors.upl</code></td>
+<td>Nhiều lỗi cú pháp trên nhiều dòng</td>
+<td>exit 1, <code>7 lỗi cú pháp</code></td>
+<td>0 lỗi từ vựng, 7 lỗi cú pháp</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ex3_lex_errors.upl</code></td>
+<td>Lỗi từ vựng (<code>a1b</code>, <code>#</code>)</td>
+<td>exit 1, <code>2 lỗi từ vựng</code></td>
+<td>2 lỗi từ vựng, 1 lỗi cú pháp</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ex4_missing_end.upl</code></td>
+<td>Thiếu <code>end</code></td>
+<td>exit 1, <code>1 lỗi cú pháp</code></td>
+<td><code>unexpected end of file</code>, 1 lỗi</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ex5_semantic.upl</code></td>
+<td>Khai báo trùng, dùng biến ngoài phạm vi, gán biến chưa khai báo</td>
+<td>exit 1, <code>3 lỗi ngữ nghĩa</code></td>
+<td>3 lỗi ngữ nghĩa</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>ex6_recovery_brace.upl</code></td>
+<td>Phục hồi lỗi trong ngoặc/khối, thiếu <code>;</code></td>
+<td>exit 1, <code>3 lỗi cú pháp</code></td>
+<td>3 lỗi cú pháp</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>de_bai.upl</code></td>
+<td>Chương trình mẫu trong đề: có lỗi dùng biến trước khai báo và khai báo trùng</td>
+<td>exit 1, <code>7 lỗi ngữ nghĩa/kiểu</code></td>
+<td>7 lỗi ngữ nghĩa/kiểu</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>ex7_types_valid.upl</code></td>
+<td>Hợp lệ với đủ 6 kiểu, escape, nới rộng, nối chuỗi</td>
+<td>exit 0, <code>chương trình hợp lệ</code></td>
+<td>exit 0, hợp lệ</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>ex8_types_lex_errors.upl</code></td>
+<td>Lỗi từ vựng: <code>'ab'</code>, <code>''</code>, chuỗi chưa đóng, <code>3.</code></td>
+<td>exit 1, <code>4 lỗi từ vựng</code></td>
+<td>4 lỗi từ vựng (kèm 1 lỗi cú pháp)</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>ex9_types_syntax_errors.upl</code></td>
+<td>Lỗi cú pháp trong khai báo/biểu thức</td>
+<td>exit 1, <code>6 lỗi cú pháp</code></td>
+<td>6 lỗi cú pháp</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>ex10_type_errors.upl</code></td>
+<td>14 lỗi kiểu/ngữ nghĩa có chủ đích</td>
+<td>exit 1, <code>14 lỗi ngữ nghĩa/kiểu</code></td>
+<td>14 lỗi</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>ex11_types_semantic_ok.upl</code></td>
+<td>Các phép kiểu hợp lệ (nới rộng, char, string, bool)</td>
+<td>exit 0, <code>chương trình hợp lệ</code></td>
+<td>exit 0, hợp lệ</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>ex1_valid.upl</code> + <code>--tac</code></td>
+<td>Sinh TAC cho chương trình hợp lệ</td>
+<td>exit 0, có <code>QUADRUPLES TABLE</code></td>
+<td>Có TAC văn bản + bảng bộ tứ</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>ex7_types_valid.upl</code> + <code>--tac</code></td>
+<td>TAC với đủ kiểu</td>
+<td>exit 0, có <code>QUADRUPLES TABLE</code></td>
+<td>Có TAC + bảng</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>ex12_codegen.upl</code> + <code>-j</code></td>
+<td>Sinh Jasmin cho chương trình đủ cấu trúc</td>
+<td>exit 0, <code>Đã sinh Jasmin</code></td>
+<td>sinh <code>build/t.j</code> thành công</td>
+<td>PASS</td>
+</tr>
+</tbody></table>
+<p><strong>Tổng hợp CLI:</strong> 15/15 PASS.</p>
+<h3 id="113-kiểm-thử-chạy-thật-trên-jvm">11.3. Kiểm thử chạy thật trên JVM</h3>
+<p><code>run_jvm.sh</code> biên dịch <code>.j</code> bằng <code>jasmin</code>, chạy <code>java</code>, rồi <code>diff</code> với <code>tests/expected/&lt;tên&gt;.out</code>.</p>
+<table><thead><tr>
+<th>Chương trình</th>
+<th>Kết quả mong đợi</th>
+<th>Kết quả thực tế</th>
+<th>Kết luận</th>
+</tr></thead><tbody>
+<tr>
+<td><code>ex1_valid</code></td>
+<td><code>tests/expected/ex1_valid.out</code> (2 dòng)</td>
+<td>Khớp từng byte</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>ex7_types_valid</code></td>
+<td><code>tests/expected/ex7_types_valid.out</code> (8 dòng)</td>
+<td>Khớp từng byte</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td><code>ex12_codegen</code></td>
+<td><code>tests/expected/ex12_codegen.out</code> (27 dòng)</td>
+<td>Khớp từng byte</td>
+<td>PASS</td>
+</tr>
+</tbody></table>
+<p><strong>Tổng hợp JVM:</strong> 3/3 PASS.</p>
+<p>Ví dụ output <code>ex1_valid</code>:</p>
+<pre><code class="language-text">7
+503316494</code></pre>
+<p>Ví dụ output <code>ex12_codegen</code>:</p>
+<pre><code class="language-text">100
+7
+3
+3
+15
+2
+56
+14
+-14
+false
+true
+true
+true
+1024
+3
+3.5
+150.5
+A
+66
+abcdA
+true
+false
+0
+-3
+2
+1
+0</code></pre>
+<h3 id="114-kết-quả-thực-tế-lưu-ở-đâu">11.4. Kết quả thực tế lưu ở đâu</h3>
+<p><code>./collect_results.sh</code> sinh:</p>
+<ul>
+<li><code>tests/actual/cli/*.out</code>: stdout + stderr của từng ca CLI.</li>
+<li><code>tests/actual/jvm/*.out</code>: output chương trình Java.</li>
+<li><code>tests/actual/jvm/*.compile.log</code>, <code>*.jasmin.log</code>: log biên dịch.</li>
+<li><code>tests/actual/run_tests_verbose.txt</code>: log đầy đủ <code>run_tests.sh -v</code>.</li>
+<li><code>tests/actual/jvm/run_jvm_verbose.txt</code>: log <code>run_jvm.sh</code>.</li>
+<li><code>tests/actual/SUMMARY.txt</code>: bảng PASS/FAIL tổng hợp.</li>
+</ul>
+<hr>
+<h2 id="12-mẫu-tac-tệp-j-và-class">12. Mẫu TAC, tệp .j và .class</h2>
+<p>Các tệp mẫu nằm trong <code>example/</code>:</p>
+<table><thead><tr>
+<th>Tệp</th>
+<th>Nội dung</th>
+</tr></thead><tbody>
+<tr>
+<td><code>example/ex1_tac_output.txt</code></td>
+<td>Toàn bộ AST + TAC + bảng bộ tứ của <code>ex1_valid</code></td>
+</tr>
+<tr>
+<td><code>example/ex12_codegen.tac.txt</code></td>
+<td>TAC đầy đủ của chương trình kiểm thử lớn</td>
+</tr>
+<tr>
+<td><code>example/ex12_codegen.j</code></td>
+<td>Mã Jasmin sinh bởi <code>-j</code></td>
+</tr>
+<tr>
+<td><code>example/ex12_codegen.class</code></td>
+<td>Lớp Java sau khi dịch bằng <code>jasmin</code></td>
+</tr>
+<tr>
+<td><code>example/ex12_codegen.javap.txt</code></td>
+<td><code>javap -c -p</code> của <code>.class</code></td>
+</tr>
+<tr>
+<td><code>example/ex12_codegen.run.txt</code></td>
+<td>Kết quả chạy chương trình</td>
+</tr>
+<tr>
+<td><code>example/slot_demo.upl</code></td>
+<td>Chương trình minh họa ánh xạ slot</td>
+</tr>
+<tr>
+<td><code>example/slot_demo.j</code> / <code>.class</code> / <code>.javap.txt</code></td>
+<td>Mã Jasmin, lớp, javap tương ứng</td>
+</tr>
+<tr>
+<td><code>example/slot_demo.tac.txt</code></td>
+<td>TAC của chương trình minh họa slot</td>
+</tr>
+</tbody></table>
+<h3 id="121-trích-tac-ex12_codegen">12.1. Trích TAC <code>ex12_codegen</code></h3>
+<pre><code class="language-text">=== THREE-ADDRESS CODE (TEXTUAL FORM) ===
+    x_0 = 7
+L0:
+    x_1 = 100
+    print x_1
+    print x_0
+    t0 = x_0 % 4
+    print t0
+    ...
+    print 1024
+    print 3
+    print 3.5
+    ...</code></pre>
+<h3 id="122-trích-jasmin-ex12_codegenj">12.2. Trích Jasmin <code>ex12_codegen.j</code></h3>
+<pre><code class="language-jasmin">.class public ex12_codegen
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 16
+    .limit locals 47
+
+    ; --- khởi tạo giá trị mặc định cho các biến ---
+    iconst_0
+    istore 1    ; x_0 : int
+    iconst_0
+    istore 2    ; x_1 : int
+    ...
+    ; = 7 - x_0
+    bipush 7
+    istore 1
+    ; label - - L0
+L0:
+    ; = 100 - x_1
+    bipush 100
+    istore 2
+    ; print x_1 - -
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    iload 2
+    invokevirtual java/io/PrintStream/println(I)V</code></pre>
+<h3 id="123-kiểm-chứng-class">12.3. Kiểm chứng <code>.class</code></h3>
+<pre><code class="language-bash">$ file example/ex12_codegen.class
+example/ex12_codegen.class: compiled Java class data, version 46.0 (Java 1.2)
+
+$ java -cp example ex12_codegen | head -5
+100
+7
+3
+3
+15</code></pre>
+<p><code>javap -c -p</code> trong <code>example/ex12_codegen.javap.txt</code> cho thấy mã bytecode thực tế của <code>main</code>.</p>
+<hr>
+<h2 id="13-hạn-chế-và-hướng-phát-triển">13. Hạn chế và hướng phát triển</h2>
+<ul>
+<li><strong>Chưa có tối ưu hóa</strong>: đồ án tập trung vào đúng yêu cầu bắt buộc (Req 1–3). Có thể bổ sung gấp hằng, lan truyền bản sao, khử biểu thức con chung, loại mã chết ở mức TAC.</li>
+<li><strong>Số local chưa được tái sử dụng</strong>: mỗi biến và mỗi temp có slot riêng. Với chương trình lớn, <code>.limit locals</code> tăng; có thể dùng phân tích liveness để tái sử dụng slot.</li>
+<li><strong><code>.limit stack</code> cố định 16</strong>: an toàn nhưng chưa tối thiểu; có thể tính max stack chính xác.</li>
+<li><strong>Chưa hỗ trợ hàm/thủ tục, mảng, nhập dữ liệu</strong>: đúng theo phạm vi ngôn ngữ UPL trong đề.</li>
+<li><strong>JVM 1.8+</strong>: Jasmin sinh bytecode phiên bản 46.0; đã kiểm thử chạy tốt trên OpenJDK 25 và Jasmin 2.5.0.</li>
+</ul>
+<hr>
+<h2 id="14-phụ-lục-cờ-dòng-lệnh-và-thông-báo-lỗi">14. Phụ lục: cờ dòng lệnh và thông báo lỗi</h2>
+<h3 id="141-cờ-dòng-lệnh">14.1. Cờ dòng lệnh</h3>
+<pre><code class="language-text">./upl [--tac] [-j &lt;file.j&gt;] [--class &lt;Tên&gt;] [--no-sem] [--trace] &lt;file.upl&gt;</code></pre>
+<table><thead><tr>
+<th>Cờ</th>
+<th>Mô tả</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--tac</code></td>
+<td>In TAC dạng văn bản và bảng bộ tứ</td>
+</tr>
+<tr>
+<td><code>-j</code>, <code>--jasmin</code></td>
+<td>Sinh tệp Jasmin</td>
+</tr>
+<tr>
+<td><code>--class</code></td>
+<td>Đặt tên lớp Java</td>
+</tr>
+<tr>
+<td><code>--no-sem</code></td>
+<td>Bỏ qua kiểm tra ngữ nghĩa</td>
+</tr>
+<tr>
+<td><code>--trace</code></td>
+<td>In vết phân tích Bison</td>
+</tr>
+</tbody></table>
+<h3 id="142-mẫu-thông-báo-lỗi">14.2. Mẫu thông báo lỗi</h3>
+<pre><code class="language-text">Lỗi từ vựng (dòng 3): ký tự không hợp lệ '#'
+Lỗi cú pháp (dòng 3): syntax error, unexpected number, expecting ';'
+Lỗi ngữ nghĩa (dòng 4): biến 'y' được gán khi chưa khai báo
+Lỗi kiểu (dòng 11): điều kiện của if phải là bool, nhận được int</code></pre>
+<h3 id="143-tài-liệu-tham-khảo">14.3. Tài liệu tham khảo</h3>
+<ul>
+<li>Đề bài <code>docs/BTL01-2026 – UPL Văn phạm, SDD và SDT.pdf</code>.</li>
+<li>Yêu cầu Req 2 <code>docs/Requirement 2.docx</code>.</li>
+<li>Jasmin syntax: <a href="https://jasmin.sourceforge.net/">https://jasmin.sourceforge.net/</a>.</li>
+<li>JVM Specification, Chapter 4 (class file) và Chapter 6 (instruction set).</li>
+</ul>
+</body>
+</html>

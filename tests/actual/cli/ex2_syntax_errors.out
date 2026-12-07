@@ -1,0 +1,10 @@
+Lỗi cú pháp (dòng 3): syntax error, unexpected ';'
+Lỗi cú pháp (dòng 5): syntax error, unexpected bool, expecting ';'
+Lỗi cú pháp (dòng 6): syntax error, unexpected ')'
+Lỗi cú pháp (dòng 9): syntax error, unexpected ')'
+Lỗi cú pháp (dòng 11): syntax error, unexpected for, expecting ';'
+Lỗi cú pháp (dòng 11): syntax error, unexpected ';'
+Lỗi cú pháp (dòng 15): syntax error, unexpected ';'
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 0 lỗi từ vựng, 7 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.

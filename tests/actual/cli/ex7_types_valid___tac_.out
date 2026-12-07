@@ -1,0 +1,206 @@
+=== AST ===
+Program
+├── Decl int i  (dòng 2)
+│   └── init: Num 10
+├── Decl float f  (dòng 3)
+│   └── init: Float 3.14f
+├── Decl double d  (dòng 4)
+│   └── init: Double 2.718281828
+├── Decl double big  (dòng 5)
+│   └── init: Double 1.5e10
+├── Decl double small  (dòng 6)
+│   └── init: Double 25e-3
+├── Decl char c  (dòng 7)
+│   └── init: Char 'a'
+├── Decl char nl  (dòng 8)
+│   └── init: Char '\n'
+├── Decl char q  (dòng 9)
+│   └── init: Char '\''
+├── Decl string s  (dòng 10)
+│   └── init: String "xin chao"
+├── Decl string t  (dòng 11)
+│   └── init: String "dong \"trich dan\" va \\ gach cheo"
+├── Decl string empty  (dòng 12)
+│   └── init: String ""
+├── Decl bool ok  (dòng 13)
+│   └── init: Bool true
+├── Assign d =  (dòng 15)
+│   └── value: BinOp +
+│       ├── BinOp *
+│       │   ├── Id f
+│       │   └── Num 2
+│       └── Id i
+├── Assign f =  (dòng 16)
+│   └── value: Id i
+├── Assign d =  (dòng 17)
+│   └── value: BinOp **
+│       ├── Id d
+│       └── Num 2
+├── Assign i =  (dòng 18)
+│   └── value: Id c
+├── Assign s =  (dòng 19)
+│   └── value: BinOp +
+│       ├── Id s
+│       └── Id t
+├── If  (dòng 21)
+│   ├── cond: BinOp ==
+│   │   ├── Id c
+│   │   └── Char 'a'
+│   ├── then: Print  (dòng 21)
+│   │   └── Id s
+│   └── else: Print  (dòng 21)
+│       └── Id t
+├── If  (dòng 22)
+│   ├── cond: BinOp &&
+│   │   ├── BinOp >
+│   │   │   ├── Id f
+│   │   │   └── Double 1.0
+│   │   └── Id ok
+│   └── then: Block  (dòng 22)
+│       ├── Decl double r  (dòng 23)
+│       │   └── init: BinOp /
+│       │       ├── UnOp -
+│       │       │   └── Id d
+│       │       └── Double 2.5
+│       └── Print  (dòng 24)
+│           └── Id r
+├── For  (dòng 26)
+│   ├── init: Decl int k  (dòng 26)
+│   │   └── init: Num 0
+│   ├── cond: BinOp <
+│   │   ├── Id k
+│   │   └── Num 3
+│   ├── update: Assign k =  (dòng 26)
+│   │   └── value: BinOp +
+│   │       ├── Id k
+│   │       └── Num 1
+│   └── body: Block  (dòng 26)
+│       └── Print  (dòng 27)
+│           └── Id k
+├── DoWhile  (dòng 29)
+│   ├── body: Block  (dòng 29)
+│   │   └── Assign i <<=  (dòng 30)
+│   │       └── value: Num 1
+│   └── cond: BinOp <
+│       ├── Id i
+│       └── Num 100
+├── Print  (dòng 32)
+│   └── Id f
+├── Print  (dòng 33)
+│   └── Char 'x'
+└── Print  (dòng 34)
+    └── String "hello"
+
+=== THREE-ADDRESS CODE (TEXTUAL FORM) ===
+    i_0 = 10
+    f_0 = 3.14f
+    d_0 = 2.718281828
+    big_0 = 1.5e10
+    small_0 = 25e-3
+    c_0 = 'a'
+    nl_0 = '\n'
+    q_0 = '\''
+    s_0 = "xin chao"
+    t_0 = "dong \"trich dan\" va \\ gach cheo"
+    empty_0 = ""
+    ok_0 = 1
+    t0 = f_0 * 2
+    t1 = t0 + i_0
+    d_0 = t1
+    f_0 = i_0
+    t2 = d_0 ** 2
+    d_0 = t2
+    i_0 = c_0
+    t3 = s_0 + t_0
+    s_0 = t3
+    t4 = c_0 == 'a'
+    ifFalse t4 goto L0
+    print s_0
+    goto L1
+L0:
+    print t_0
+L1:
+    t5 = f_0 > 1.0
+    t6 = t5 && ok_0
+    ifFalse t6 goto L2
+    t7 = - d_0
+    t8 = t7 / 2.5
+    r_4 = t8
+    print r_4
+L2:
+    k_5 = 0
+L3:
+    t9 = k_5 < 3
+    ifFalse t9 goto L4
+    print k_5
+    t10 = k_5 + 1
+    k_5 = t10
+    goto L3
+L4:
+L5:
+    t11 = i_0 << 1
+    i_0 = t11
+    t12 = i_0 < 100
+    if t12 goto L5
+    print f_0
+    print 'x'
+    print "hello"
+
+=== QUADRUPLES TABLE & TYPE INFO ===
+Idx   | Op       | Arg1       | Arg2       | Result     | Type      
+------------------------------------------------------------------
+0     | =        | 10         | -          | i_0        | int       
+1     | =        | 3.14f      | -          | f_0        | float     
+2     | =        | 2.718281828 | -          | d_0        | double    
+3     | =        | 1.5e10     | -          | big_0      | double    
+4     | =        | 25e-3      | -          | small_0    | double    
+5     | =        | 'a'        | -          | c_0        | char      
+6     | =        | '\n'       | -          | nl_0       | char      
+7     | =        | '\''       | -          | q_0        | char      
+8     | =        | "xin chao" | -          | s_0        | string    
+9     | =        | "dong \"trich dan\" va \\ gach cheo" | -          | t_0        | string    
+10    | =        | ""         | -          | empty_0    | string    
+11    | =        | 1          | -          | ok_0       | bool      
+12    | *        | f_0        | 2          | t0         | float     
+13    | +        | t0         | i_0        | t1         | float     
+14    | =        | t1         | -          | d_0        | double    
+15    | =        | i_0        | -          | f_0        | float     
+16    | **       | d_0        | 2          | t2         | double    
+17    | =        | t2         | -          | d_0        | double    
+18    | =        | c_0        | -          | i_0        | int       
+19    | +        | s_0        | t_0        | t3         | string    
+20    | =        | t3         | -          | s_0        | string    
+21    | ==       | c_0        | 'a'        | t4         | bool      
+22    | ifFalse  | t4         | -          | L0         | -         
+23    | print    | s_0        | -          | -          | string    
+24    | goto     | -          | -          | L1         | -         
+25    | label    | -          | -          | L0         | -         
+26    | print    | t_0        | -          | -          | string    
+27    | label    | -          | -          | L1         | -         
+28    | >        | f_0        | 1.0        | t5         | bool      
+29    | &&       | t5         | ok_0       | t6         | bool      
+30    | ifFalse  | t6         | -          | L2         | -         
+31    | -        | d_0        | -          | t7         | double    
+32    | /        | t7         | 2.5        | t8         | double    
+33    | =        | t8         | -          | r_4        | double    
+34    | print    | r_4        | -          | -          | double    
+35    | label    | -          | -          | L2         | -         
+36    | =        | 0          | -          | k_5        | int       
+37    | label    | -          | -          | L3         | -         
+38    | <        | k_5        | 3          | t9         | bool      
+39    | ifFalse  | t9         | -          | L4         | -         
+40    | print    | k_5        | -          | -          | int       
+41    | +        | k_5        | 1          | t10        | int       
+42    | =        | t10        | -          | k_5        | int       
+43    | goto     | -          | -          | L3         | -         
+44    | label    | -          | -          | L4         | -         
+45    | label    | -          | -          | L5         | -         
+46    | <<       | i_0        | 1          | t11        | int       
+47    | =        | t11        | -          | i_0        | int       
+48    | <        | i_0        | 100        | t12        | bool      
+49    | if       | t12        | -          | L5         | -         
+50    | print    | f_0        | -          | -          | float     
+51    | print    | 'x'        | -          | -          | char      
+52    | print    | "hello"    | -          | -          | string    
+
+Kết quả: chương trình hợp lệ.

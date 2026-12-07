@@ -1,0 +1,4 @@
+Lỗi cú pháp (dòng 4): syntax error, unexpected end of file
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 0 lỗi từ vựng, 1 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.

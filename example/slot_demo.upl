@@ -1,0 +1,13 @@
+// Minh họa ánh xạ biến UPL -> local slot JVM (int/char/bool: 1 slot, double: 2 slot)
+begin
+	int    a = 10;
+	double d = 2.5;
+	char   c = 'A';
+	bool   f = true;
+	string s = "hi";
+	print(a);
+	print(d);
+	print(c);
+	print(f);
+	print(s);
+end

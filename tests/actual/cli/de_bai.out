@@ -1,0 +1,66 @@
+=== AST ===
+Program
+├── Decl int x  (dòng 2)
+├── Decl int y  (dòng 4)
+│   └── init: BinOp +
+│       ├── Id x
+│       └── Num 1
+├── Decl bool a  (dòng 12)
+├── If  (dòng 14)
+│   ├── cond: BinOp >
+│   │   ├── Id x
+│   │   └── Id a
+│   ├── then: Block  (dòng 14)
+│   │   └── Decl int c  (dòng 16)
+│   │       └── init: Num 1
+│   └── else: Block  (dòng 18)
+│       ├── Assign y =  (dòng 20)
+│       │   └── value: Id x
+│       └── Assign x =  (dòng 22)
+│           └── value: BinOp +
+│               ├── Id x
+│               └── Num 1
+├── Print  (dòng 26)
+│   └── Id a
+├── If  (dòng 28)
+│   ├── cond: BinOp >=
+│   │   ├── Id x
+│   │   └── Id a
+│   └── then: Block  (dòng 28)
+│       └── Assign x =  (dòng 30)
+│           └── value: BinOp +
+│               ├── Id x
+│               └── Num 1
+├── Decl bool x  (dòng 34)
+│   └── init: BinOp ==
+│       ├── Id a
+│       └── Id b
+├── DoWhile  (dòng 36)
+│   ├── body: Block  (dòng 36)
+│   │   ├── Decl int b  (dòng 38)
+│   │   │   └── init: Num 1
+│   │   ├── Assign b =  (dòng 40)
+│   │   │   └── value: BinOp *
+│   │   │       ├── Id b
+│   │   │       └── Num 10
+│   │   └── Assign a =  (dòng 42)
+│   │       └── value: BinOp *
+│   │           ├── BinOp +
+│   │           │   ├── Id b
+│   │           │   └── Num 10
+│   │           └── Id b
+│   └── cond: BinOp >
+│       ├── Id a
+│       └── Num 1
+└── Print  (dòng 46)
+    └── BinOp +
+        ├── Id a
+        └── Num 1
+Lỗi kiểu (dòng 14): toán tử '>' không áp dụng được cho các kiểu (int, bool)
+Lỗi kiểu (dòng 28): toán tử '>=' không áp dụng được cho các kiểu (int, bool)
+Lỗi ngữ nghĩa (dòng 34): biến 'b' được dùng khi chưa khai báo
+Lỗi ngữ nghĩa (dòng 34): biến 'x' đã được khai báo trong phạm vi này
+Lỗi kiểu (dòng 42): không thể gán giá trị kiểu int cho biến 'a'
+Lỗi kiểu (dòng 44): toán tử '>' không áp dụng được cho các kiểu (bool, int)
+Lỗi kiểu (dòng 46): toán tử '+' không áp dụng được cho các kiểu (bool, int)
+Kết quả: 0 lỗi từ vựng, 0 lỗi cú pháp, 7 lỗi ngữ nghĩa/kiểu.

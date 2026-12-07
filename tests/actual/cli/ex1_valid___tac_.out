@@ -1,0 +1,164 @@
+=== AST ===
+Program
+├── Decl int x  (dòng 2)
+│   └── init: Num 1
+├── Decl int y  (dòng 3)
+│   └── init: BinOp +
+│       ├── Id x
+│       └── BinOp *
+│           ├── Num 2
+│           └── Num 3
+├── Decl bool a  (dòng 4)
+│   └── init: BinOp >=
+│       ├── Id x
+│       └── Id y
+├── For  (dòng 6)
+│   ├── init: Decl int i  (dòng 6)
+│   │   └── init: Num 0
+│   ├── cond: BinOp <
+│   │   ├── Id i
+│   │   └── Num 10
+│   ├── update: Assign i =  (dòng 6)
+│   │   └── value: BinOp +
+│   │       ├── Id i
+│   │       └── Num 1
+│   └── body: Block  (dòng 6)
+│       └── Assign x =  (dòng 7)
+│           └── value: BinOp +
+│               ├── Id x
+│               └── BinOp **
+│                   ├── Id i
+│                   └── Num 2
+├── If  (dòng 9)
+│   ├── cond: Id a
+│   ├── then: Print  (dòng 9)
+│   │   └── Id x
+│   └── else: Print  (dòng 9)
+│       └── Id y
+├── If  (dòng 10)
+│   ├── cond: BinOp ==
+│   │   ├── Id x
+│   │   └── Num 1
+│   └── then: If  (dòng 10)
+│       ├── cond: Id a
+│       ├── then: Assign x =  (dòng 10)
+│       │   └── value: Num 0
+│       └── else: Assign x =  (dòng 10)
+│           └── value: Num 5
+├── DoWhile  (dòng 11)
+│   ├── body: Block  (dòng 11)
+│   │   ├── Decl int b1  (dòng 12)
+│   │   │   └── init: Num 1
+│   │   ├── Assign b1 =  (dòng 13)
+│   │   │   └── value: BinOp *
+│   │   │       ├── BinOp +
+│   │   │       │   ├── Id b1
+│   │   │       │   └── Num 10
+│   │   │       └── Id b1
+│   │   └── Assign x <<=  (dòng 14)
+│   │       └── value: Num 1
+│   └── cond: BinOp >
+│       ├── Id x
+│       └── Num 100
+└── Print  (dòng 16)
+    └── BinOp *
+        ├── BinOp +
+        │   ├── Id x
+        │   └── Id y
+        └── Num 2
+
+=== THREE-ADDRESS CODE (TEXTUAL FORM) ===
+    x_0 = 1
+    t0 = 2 * 3
+    t1 = x_0 + t0
+    y_0 = t1
+    t2 = x_0 >= y_0
+    a_0 = t2
+    i_1 = 0
+L0:
+    t3 = i_1 < 10
+    ifFalse t3 goto L1
+    t4 = i_1 ** 2
+    t5 = x_0 + t4
+    x_0 = t5
+    t6 = i_1 + 1
+    i_1 = t6
+    goto L0
+L1:
+    ifFalse a_0 goto L2
+    print x_0
+    goto L3
+L2:
+    print y_0
+L3:
+    t7 = x_0 == 1
+    ifFalse t7 goto L4
+    ifFalse a_0 goto L5
+    x_0 = 0
+    goto L6
+L5:
+    x_0 = 5
+L6:
+L4:
+L7:
+    b1_10 = 1
+    t8 = b1_10 + 10
+    t9 = t8 * b1_10
+    b1_10 = t9
+    t10 = x_0 << 1
+    x_0 = t10
+    t11 = x_0 > 100
+    if t11 goto L7
+    t12 = x_0 + y_0
+    t13 = t12 * 2
+    print t13
+
+=== QUADRUPLES TABLE & TYPE INFO ===
+Idx   | Op       | Arg1       | Arg2       | Result     | Type      
+------------------------------------------------------------------
+0     | =        | 1          | -          | x_0        | int       
+1     | *        | 2          | 3          | t0         | int       
+2     | +        | x_0        | t0         | t1         | int       
+3     | =        | t1         | -          | y_0        | int       
+4     | >=       | x_0        | y_0        | t2         | bool      
+5     | =        | t2         | -          | a_0        | bool      
+6     | =        | 0          | -          | i_1        | int       
+7     | label    | -          | -          | L0         | -         
+8     | <        | i_1        | 10         | t3         | bool      
+9     | ifFalse  | t3         | -          | L1         | -         
+10    | **       | i_1        | 2          | t4         | int       
+11    | +        | x_0        | t4         | t5         | int       
+12    | =        | t5         | -          | x_0        | int       
+13    | +        | i_1        | 1          | t6         | int       
+14    | =        | t6         | -          | i_1        | int       
+15    | goto     | -          | -          | L0         | -         
+16    | label    | -          | -          | L1         | -         
+17    | ifFalse  | a_0        | -          | L2         | -         
+18    | print    | x_0        | -          | -          | int       
+19    | goto     | -          | -          | L3         | -         
+20    | label    | -          | -          | L2         | -         
+21    | print    | y_0        | -          | -          | int       
+22    | label    | -          | -          | L3         | -         
+23    | ==       | x_0        | 1          | t7         | bool      
+24    | ifFalse  | t7         | -          | L4         | -         
+25    | ifFalse  | a_0        | -          | L5         | -         
+26    | =        | 0          | -          | x_0        | int       
+27    | goto     | -          | -          | L6         | -         
+28    | label    | -          | -          | L5         | -         
+29    | =        | 5          | -          | x_0        | int       
+30    | label    | -          | -          | L6         | -         
+31    | label    | -          | -          | L4         | -         
+32    | label    | -          | -          | L7         | -         
+33    | =        | 1          | -          | b1_10      | int       
+34    | +        | b1_10      | 10         | t8         | int       
+35    | *        | t8         | b1_10      | t9         | int       
+36    | =        | t9         | -          | b1_10      | int       
+37    | <<       | x_0        | 1          | t10        | int       
+38    | =        | t10        | -          | x_0        | int       
+39    | >        | x_0        | 100        | t11        | bool      
+40    | if       | t11        | -          | L7         | -         
+41    | +        | x_0        | y_0        | t12        | int       
+42    | *        | t12        | 2          | t13        | int       
+43    | print    | t13        | -          | -          | int       
+
+Kết quả: chương trình hợp lệ.

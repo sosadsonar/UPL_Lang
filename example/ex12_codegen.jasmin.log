@@ -1,0 +1,157 @@
+=== AST ===
+Program
+├── Decl int x  (dòng 2)
+│   └── init: Num 7
+├── Block  (dòng 3)
+│   ├── Decl int x  (dòng 4)
+│   │   └── init: Num 100
+│   └── Print  (dòng 5)
+│       └── Id x
+├── Print  (dòng 7)
+│   └── Id x
+├── Print  (dòng 8)
+│   └── BinOp %
+│       ├── Id x
+│       └── Num 4
+├── Print  (dòng 9)
+│   └── BinOp &
+│       ├── Id x
+│       └── Num 3
+├── Print  (dòng 10)
+│   └── BinOp |
+│       ├── Id x
+│       └── Num 8
+├── Print  (dòng 11)
+│   └── BinOp ^
+│       ├── Id x
+│       └── Num 5
+├── Assign x <<=  (dòng 12)
+│   └── value: Num 3
+├── Print  (dòng 13)
+│   └── Id x
+├── Assign x >>=  (dòng 14)
+│   └── value: Num 2
+├── Print  (dòng 15)
+│   └── Id x
+├── Print  (dòng 16)
+│   └── UnOp -
+│       └── Id x
+├── Decl bool t  (dòng 17)
+│   └── init: Bool true
+├── Decl bool f  (dòng 18)
+│   └── init: UnOp !
+│       └── Id t
+├── Print  (dòng 19)
+│   └── BinOp &&
+│       ├── Id t
+│       └── Id f
+├── Print  (dòng 20)
+│   └── BinOp ||
+│       ├── Id t
+│       └── Id f
+├── Print  (dòng 21)
+│   └── UnOp !
+│       └── Id f
+├── Print  (dòng 22)
+│   └── BinOp &&
+│       ├── BinOp >=
+│       │   ├── Id x
+│       │   └── Num 14
+│       └── BinOp !=
+│           ├── Id x
+│           └── Num 3
+├── Print  (dòng 23)
+│   └── BinOp **
+│       ├── Num 2
+│       └── Num 10
+├── Print  (dòng 24)
+│   └── BinOp /
+│       ├── Num 7
+│       └── Num 2
+├── Print  (dòng 25)
+│   └── BinOp /
+│       ├── Num 7
+│       └── Double 2.0
+├── Decl double d  (dòng 26)
+│   └── init: Double 1.5e2
+├── Decl float g  (dòng 27)
+│   └── init: Float 0.5f
+├── Print  (dòng 28)
+│   └── BinOp +
+│       ├── Id d
+│       └── Id g
+├── Decl char c  (dòng 29)
+│   └── init: Char 'A'
+├── Print  (dòng 30)
+│   └── Id c
+├── Print  (dòng 31)
+│   └── BinOp +
+│       ├── Id c
+│       └── Num 1
+├── Decl string s  (dòng 32)
+│   └── init: String "ab"
+├── Assign s =  (dòng 33)
+│   └── value: BinOp +
+│       ├── BinOp +
+│       │   ├── Id s
+│       │   └── String "cd"
+│       └── String "A"
+├── Print  (dòng 34)
+│   └── Id s
+├── Print  (dòng 35)
+│   └── BinOp ==
+│       ├── Id s
+│       └── String "abcdA"
+├── Print  (dòng 36)
+│   └── BinOp !=
+│       ├── String "a"
+│       └── String "a"
+├── Decl int u  (dòng 37)
+├── Print  (dòng 38)
+│   └── Id u
+├── Decl int sum  (dòng 39)
+│   └── init: Num 0
+├── For  (dòng 40)
+│   ├── init: Decl int i  (dòng 40)
+│   │   └── init: Num 1
+│   ├── cond: BinOp <=
+│   │   ├── Id i
+│   │   └── Num 5
+│   ├── update: Assign i =  (dòng 40)
+│   │   └── value: BinOp +
+│   │       ├── Id i
+│   │       └── Num 1
+│   └── body: Block  (dòng 40)
+│       └── If  (dòng 41)
+│           ├── cond: BinOp ==
+│           │   ├── BinOp %
+│           │   │   ├── Id i
+│           │   │   └── Num 2
+│           │   └── Num 0
+│           ├── then: Assign sum =  (dòng 41)
+│           │   └── value: BinOp +
+│           │       ├── Id sum
+│           │       └── Id i
+│           └── else: Assign sum =  (dòng 41)
+│               └── value: BinOp -
+│                   ├── Id sum
+│                   └── Id i
+├── Print  (dòng 43)
+│   └── Id sum
+├── Decl int n  (dòng 44)
+│   └── init: Num 3
+└── DoWhile  (dòng 45)
+    ├── body: Block  (dòng 45)
+    │   ├── Assign n =  (dòng 45)
+    │   │   └── value: BinOp -
+    │   │       ├── Id n
+    │   │       └── Num 1
+    │   └── Print  (dòng 45)
+    │       └── Id n
+    └── cond: BinOp >
+        ├── Id n
+        └── Num 0
+
+Đã sinh Jasmin: example/ex12_codegen.j (lớp ex12_codegen)
+
+Kết quả: chương trình hợp lệ.

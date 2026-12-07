@@ -1,0 +1,26 @@
+=== AST ===
+Program
+├── Decl int a  (dòng 3)
+│   └── init: Num 10
+├── Decl double d  (dòng 4)
+│   └── init: Double 2.5
+├── Decl char c  (dòng 5)
+│   └── init: Char 'A'
+├── Decl bool f  (dòng 6)
+│   └── init: Bool true
+├── Decl string s  (dòng 7)
+│   └── init: String "hi"
+├── Print  (dòng 8)
+│   └── Id a
+├── Print  (dòng 9)
+│   └── Id d
+├── Print  (dòng 10)
+│   └── Id c
+├── Print  (dòng 11)
+│   └── Id f
+└── Print  (dòng 12)
+    └── Id s
+
+Đã sinh Jasmin: example/slot_demo.j (lớp slot_demo)
+
+Kết quả: chương trình hợp lệ.

@@ -1,0 +1,70 @@
+=== AST ===
+Program
+├── Decl int x  (dòng 2)
+│   └── init: Num 1
+├── Decl int y  (dòng 3)
+│   └── init: BinOp +
+│       ├── Id x
+│       └── BinOp *
+│           ├── Num 2
+│           └── Num 3
+├── Decl bool a  (dòng 4)
+│   └── init: BinOp >=
+│       ├── Id x
+│       └── Id y
+├── For  (dòng 6)
+│   ├── init: Decl int i  (dòng 6)
+│   │   └── init: Num 0
+│   ├── cond: BinOp <
+│   │   ├── Id i
+│   │   └── Num 10
+│   ├── update: Assign i =  (dòng 6)
+│   │   └── value: BinOp +
+│   │       ├── Id i
+│   │       └── Num 1
+│   └── body: Block  (dòng 6)
+│       └── Assign x =  (dòng 7)
+│           └── value: BinOp +
+│               ├── Id x
+│               └── BinOp **
+│                   ├── Id i
+│                   └── Num 2
+├── If  (dòng 9)
+│   ├── cond: Id a
+│   ├── then: Print  (dòng 9)
+│   │   └── Id x
+│   └── else: Print  (dòng 9)
+│       └── Id y
+├── If  (dòng 10)
+│   ├── cond: BinOp ==
+│   │   ├── Id x
+│   │   └── Num 1
+│   └── then: If  (dòng 10)
+│       ├── cond: Id a
+│       ├── then: Assign x =  (dòng 10)
+│       │   └── value: Num 0
+│       └── else: Assign x =  (dòng 10)
+│           └── value: Num 5
+├── DoWhile  (dòng 11)
+│   ├── body: Block  (dòng 11)
+│   │   ├── Decl int b1  (dòng 12)
+│   │   │   └── init: Num 1
+│   │   ├── Assign b1 =  (dòng 13)
+│   │   │   └── value: BinOp *
+│   │   │       ├── BinOp +
+│   │   │       │   ├── Id b1
+│   │   │       │   └── Num 10
+│   │   │       └── Id b1
+│   │   └── Assign x <<=  (dòng 14)
+│   │       └── value: Num 1
+│   └── cond: BinOp >
+│       ├── Id x
+│       └── Num 100
+└── Print  (dòng 16)
+    └── BinOp *
+        ├── BinOp +
+        │   ├── Id x
+        │   └── Id y
+        └── Num 2
+
+Kết quả: chương trình hợp lệ.

@@ -1,0 +1,47 @@
+=== AST ===
+Program
+├── Decl double d  (dòng 2)
+│   └── init: Num 1
+├── Assign d =  (dòng 3)
+│   └── value: Float 2.5f
+├── Decl float f  (dòng 4)
+│   └── init: Char 'a'
+├── Decl int i  (dòng 5)
+│   └── init: BinOp +
+│       ├── Char 'z'
+│       └── Num 1
+├── Decl string s  (dòng 6)
+│   └── init: BinOp +
+│       ├── String "a"
+│       └── String "b"
+├── Decl bool b  (dòng 7)
+│   └── init: BinOp ==
+│       ├── String "a"
+│       └── String "b"
+├── Decl bool c  (dòng 8)
+│   └── init: BinOp <
+│       ├── Char 'a'
+│       └── Char 'b'
+├── Decl bool e  (dòng 9)
+│   └── init: BinOp ==
+│       ├── Num 1
+│       └── Double 1.0
+├── Decl bool g  (dòng 10)
+│   └── init: BinOp ==
+│       ├── BinOp >
+│       │   ├── Num 1
+│       │   └── Num 2
+│       └── BinOp >
+│           ├── Num 3
+│           └── Num 4
+└── If  (dòng 11)
+    ├── cond: BinOp ||
+    │   ├── BinOp &&
+    │   │   ├── Id b
+    │   │   └── Id c
+    │   └── UnOp !
+    │       └── Id e
+    └── then: Print  (dòng 11)
+        └── Id s
+
+Kết quả: chương trình hợp lệ.

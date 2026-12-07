@@ -1,0 +1,4 @@
+PASS  ex12_codegen
+PASS  ex1_valid
+PASS  ex7_types_valid
+---- 3 đạt, 0 lỗi ----

@@ -1,0 +1,96 @@
+=== AST ===
+Program
+├── Decl int i  (dòng 2)
+│   └── init: Num 10
+├── Decl float f  (dòng 3)
+│   └── init: Float 3.14f
+├── Decl double d  (dòng 4)
+│   └── init: Double 2.718281828
+├── Decl double big  (dòng 5)
+│   └── init: Double 1.5e10
+├── Decl double small  (dòng 6)
+│   └── init: Double 25e-3
+├── Decl char c  (dòng 7)
+│   └── init: Char 'a'
+├── Decl char nl  (dòng 8)
+│   └── init: Char '\n'
+├── Decl char q  (dòng 9)
+│   └── init: Char '\''
+├── Decl string s  (dòng 10)
+│   └── init: String "xin chao"
+├── Decl string t  (dòng 11)
+│   └── init: String "dong \"trich dan\" va \\ gach cheo"
+├── Decl string empty  (dòng 12)
+│   └── init: String ""
+├── Decl bool ok  (dòng 13)
+│   └── init: Bool true
+├── Assign d =  (dòng 15)
+│   └── value: BinOp +
+│       ├── BinOp *
+│       │   ├── Id f
+│       │   └── Num 2
+│       └── Id i
+├── Assign f =  (dòng 16)
+│   └── value: Id i
+├── Assign d =  (dòng 17)
+│   └── value: BinOp **
+│       ├── Id d
+│       └── Num 2
+├── Assign i =  (dòng 18)
+│   └── value: Id c
+├── Assign s =  (dòng 19)
+│   └── value: BinOp +
+│       ├── Id s
+│       └── Id t
+├── If  (dòng 21)
+│   ├── cond: BinOp ==
+│   │   ├── Id c
+│   │   └── Char 'a'
+│   ├── then: Print  (dòng 21)
+│   │   └── Id s
+│   └── else: Print  (dòng 21)
+│       └── Id t
+├── If  (dòng 22)
+│   ├── cond: BinOp &&
+│   │   ├── BinOp >
+│   │   │   ├── Id f
+│   │   │   └── Double 1.0
+│   │   └── Id ok
+│   └── then: Block  (dòng 22)
+│       ├── Decl double r  (dòng 23)
+│       │   └── init: BinOp /
+│       │       ├── UnOp -
+│       │       │   └── Id d
+│       │       └── Double 2.5
+│       └── Print  (dòng 24)
+│           └── Id r
+├── For  (dòng 26)
+│   ├── init: Decl int k  (dòng 26)
+│   │   └── init: Num 0
+│   ├── cond: BinOp <
+│   │   ├── Id k
+│   │   └── Num 3
+│   ├── update: Assign k =  (dòng 26)
+│   │   └── value: BinOp +
+│   │       ├── Id k
+│   │       └── Num 1
+│   └── body: Block  (dòng 26)
+│       └── Print  (dòng 27)
+│           └── Id k
+├── DoWhile  (dòng 29)
+│   ├── body: Block  (dòng 29)
+│   │   └── Assign i <<=  (dòng 30)
+│   │       └── value: Num 1
+│   └── cond: BinOp <
+│       ├── Id i
+│       └── Num 100
+├── Print  (dòng 32)
+│   └── Id f
+├── Print  (dòng 33)
+│   └── Char 'x'
+└── Print  (dòng 34)
+    └── String "hello"
+
+Đã sinh Jasmin: tests/actual/jvm/ex7_types_valid.j (lớp ex7_types_valid)
+
+Kết quả: chương trình hợp lệ.

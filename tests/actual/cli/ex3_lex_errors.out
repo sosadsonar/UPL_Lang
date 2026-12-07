@@ -1,0 +1,6 @@
+Lỗi từ vựng (dòng 2): định danh 'a1b' không hợp lệ (chữ số chỉ được ở cuối)
+Lỗi từ vựng (dòng 3): ký tự không hợp lệ '#'
+Lỗi cú pháp (dòng 3): syntax error, unexpected number, expecting ';'
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 2 lỗi từ vựng, 1 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.

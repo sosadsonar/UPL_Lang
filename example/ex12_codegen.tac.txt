@@ -1,0 +1,329 @@
+=== AST ===
+Program
+├── Decl int x  (dòng 2)
+│   └── init: Num 7
+├── Block  (dòng 3)
+│   ├── Decl int x  (dòng 4)
+│   │   └── init: Num 100
+│   └── Print  (dòng 5)
+│       └── Id x
+├── Print  (dòng 7)
+│   └── Id x
+├── Print  (dòng 8)
+│   └── BinOp %
+│       ├── Id x
+│       └── Num 4
+├── Print  (dòng 9)
+│   └── BinOp &
+│       ├── Id x
+│       └── Num 3
+├── Print  (dòng 10)
+│   └── BinOp |
+│       ├── Id x
+│       └── Num 8
+├── Print  (dòng 11)
+│   └── BinOp ^
+│       ├── Id x
+│       └── Num 5
+├── Assign x <<=  (dòng 12)
+│   └── value: Num 3
+├── Print  (dòng 13)
+│   └── Id x
+├── Assign x >>=  (dòng 14)
+│   └── value: Num 2
+├── Print  (dòng 15)
+│   └── Id x
+├── Print  (dòng 16)
+│   └── UnOp -
+│       └── Id x
+├── Decl bool t  (dòng 17)
+│   └── init: Bool true
+├── Decl bool f  (dòng 18)
+│   └── init: UnOp !
+│       └── Id t
+├── Print  (dòng 19)
+│   └── BinOp &&
+│       ├── Id t
+│       └── Id f
+├── Print  (dòng 20)
+│   └── BinOp ||
+│       ├── Id t
+│       └── Id f
+├── Print  (dòng 21)
+│   └── UnOp !
+│       └── Id f
+├── Print  (dòng 22)
+│   └── BinOp &&
+│       ├── BinOp >=
+│       │   ├── Id x
+│       │   └── Num 14
+│       └── BinOp !=
+│           ├── Id x
+│           └── Num 3
+├── Print  (dòng 23)
+│   └── BinOp **
+│       ├── Num 2
+│       └── Num 10
+├── Print  (dòng 24)
+│   └── BinOp /
+│       ├── Num 7
+│       └── Num 2
+├── Print  (dòng 25)
+│   └── BinOp /
+│       ├── Num 7
+│       └── Double 2.0
+├── Decl double d  (dòng 26)
+│   └── init: Double 1.5e2
+├── Decl float g  (dòng 27)
+│   └── init: Float 0.5f
+├── Print  (dòng 28)
+│   └── BinOp +
+│       ├── Id d
+│       └── Id g
+├── Decl char c  (dòng 29)
+│   └── init: Char 'A'
+├── Print  (dòng 30)
+│   └── Id c
+├── Print  (dòng 31)
+│   └── BinOp +
+│       ├── Id c
+│       └── Num 1
+├── Decl string s  (dòng 32)
+│   └── init: String "ab"
+├── Assign s =  (dòng 33)
+│   └── value: BinOp +
+│       ├── BinOp +
+│       │   ├── Id s
+│       │   └── String "cd"
+│       └── String "A"
+├── Print  (dòng 34)
+│   └── Id s
+├── Print  (dòng 35)
+│   └── BinOp ==
+│       ├── Id s
+│       └── String "abcdA"
+├── Print  (dòng 36)
+│   └── BinOp !=
+│       ├── String "a"
+│       └── String "a"
+├── Decl int u  (dòng 37)
+├── Print  (dòng 38)
+│   └── Id u
+├── Decl int sum  (dòng 39)
+│   └── init: Num 0
+├── For  (dòng 40)
+│   ├── init: Decl int i  (dòng 40)
+│   │   └── init: Num 1
+│   ├── cond: BinOp <=
+│   │   ├── Id i
+│   │   └── Num 5
+│   ├── update: Assign i =  (dòng 40)
+│   │   └── value: BinOp +
+│   │       ├── Id i
+│   │       └── Num 1
+│   └── body: Block  (dòng 40)
+│       └── If  (dòng 41)
+│           ├── cond: BinOp ==
+│           │   ├── BinOp %
+│           │   │   ├── Id i
+│           │   │   └── Num 2
+│           │   └── Num 0
+│           ├── then: Assign sum =  (dòng 41)
+│           │   └── value: BinOp +
+│           │       ├── Id sum
+│           │       └── Id i
+│           └── else: Assign sum =  (dòng 41)
+│               └── value: BinOp -
+│                   ├── Id sum
+│                   └── Id i
+├── Print  (dòng 43)
+│   └── Id sum
+├── Decl int n  (dòng 44)
+│   └── init: Num 3
+└── DoWhile  (dòng 45)
+    ├── body: Block  (dòng 45)
+    │   ├── Assign n =  (dòng 45)
+    │   │   └── value: BinOp -
+    │   │       ├── Id n
+    │   │       └── Num 1
+    │   └── Print  (dòng 45)
+    │       └── Id n
+    └── cond: BinOp >
+        ├── Id n
+        └── Num 0
+
+=== THREE-ADDRESS CODE (TEXTUAL FORM) ===
+    x_0 = 7
+    x_1 = 100
+    print x_1
+    print x_0
+    t0 = x_0 % 4
+    print t0
+    t1 = x_0 & 3
+    print t1
+    t2 = x_0 | 8
+    print t2
+    t3 = x_0 ^ 5
+    print t3
+    t4 = x_0 << 3
+    x_0 = t4
+    print x_0
+    t5 = x_0 >> 2
+    x_0 = t5
+    print x_0
+    t6 = - x_0
+    print t6
+    t_0 = 1
+    t7 = ! t_0
+    f_0 = t7
+    t8 = t_0 && f_0
+    print t8
+    t9 = t_0 || f_0
+    print t9
+    t10 = ! f_0
+    print t10
+    t11 = x_0 >= 14
+    t12 = x_0 != 3
+    t13 = t11 && t12
+    print t13
+    t14 = 2 ** 10
+    print t14
+    t15 = 7 / 2
+    print t15
+    t16 = 7 / 2.0
+    print t16
+    d_0 = 1.5e2
+    g_0 = 0.5f
+    t17 = d_0 + g_0
+    print t17
+    c_0 = 'A'
+    print c_0
+    t18 = c_0 + 1
+    print t18
+    s_0 = "ab"
+    t19 = s_0 + "cd"
+    t20 = t19 + "A"
+    s_0 = t20
+    print s_0
+    t21 = s_0 == "abcdA"
+    print t21
+    t22 = "a" != "a"
+    print t22
+    print u_0
+    sum_0 = 0
+    i_2 = 1
+L0:
+    t23 = i_2 <= 5
+    ifFalse t23 goto L1
+    t24 = i_2 % 2
+    t25 = t24 == 0
+    ifFalse t25 goto L2
+    t26 = sum_0 + i_2
+    sum_0 = t26
+    goto L3
+L2:
+    t27 = sum_0 - i_2
+    sum_0 = t27
+L3:
+    t28 = i_2 + 1
+    i_2 = t28
+    goto L0
+L1:
+    print sum_0
+    n_0 = 3
+L4:
+    t29 = n_0 - 1
+    n_0 = t29
+    print n_0
+    t30 = n_0 > 0
+    if t30 goto L4
+
+=== QUADRUPLES TABLE & TYPE INFO ===
+Idx   | Op       | Arg1       | Arg2       | Result     | Type      
+------------------------------------------------------------------
+0     | =        | 7          | -          | x_0        | int       
+1     | =        | 100        | -          | x_1        | int       
+2     | print    | x_1        | -          | -          | int       
+3     | print    | x_0        | -          | -          | int       
+4     | %        | x_0        | 4          | t0         | int       
+5     | print    | t0         | -          | -          | int       
+6     | &        | x_0        | 3          | t1         | int       
+7     | print    | t1         | -          | -          | int       
+8     | |        | x_0        | 8          | t2         | int       
+9     | print    | t2         | -          | -          | int       
+10    | ^        | x_0        | 5          | t3         | int       
+11    | print    | t3         | -          | -          | int       
+12    | <<       | x_0        | 3          | t4         | int       
+13    | =        | t4         | -          | x_0        | int       
+14    | print    | x_0        | -          | -          | int       
+15    | >>       | x_0        | 2          | t5         | int       
+16    | =        | t5         | -          | x_0        | int       
+17    | print    | x_0        | -          | -          | int       
+18    | -        | x_0        | -          | t6         | int       
+19    | print    | t6         | -          | -          | int       
+20    | =        | 1          | -          | t_0        | bool      
+21    | !        | t_0        | -          | t7         | bool      
+22    | =        | t7         | -          | f_0        | bool      
+23    | &&       | t_0        | f_0        | t8         | bool      
+24    | print    | t8         | -          | -          | bool      
+25    | ||       | t_0        | f_0        | t9         | bool      
+26    | print    | t9         | -          | -          | bool      
+27    | !        | f_0        | -          | t10        | bool      
+28    | print    | t10        | -          | -          | bool      
+29    | >=       | x_0        | 14         | t11        | bool      
+30    | !=       | x_0        | 3          | t12        | bool      
+31    | &&       | t11        | t12        | t13        | bool      
+32    | print    | t13        | -          | -          | bool      
+33    | **       | 2          | 10         | t14        | int       
+34    | print    | t14        | -          | -          | int       
+35    | /        | 7          | 2          | t15        | int       
+36    | print    | t15        | -          | -          | int       
+37    | /        | 7          | 2.0        | t16        | double    
+38    | print    | t16        | -          | -          | double    
+39    | =        | 1.5e2      | -          | d_0        | double    
+40    | =        | 0.5f       | -          | g_0        | float     
+41    | +        | d_0        | g_0        | t17        | double    
+42    | print    | t17        | -          | -          | double    
+43    | =        | 'A'        | -          | c_0        | char      
+44    | print    | c_0        | -          | -          | char      
+45    | +        | c_0        | 1          | t18        | int       
+46    | print    | t18        | -          | -          | int       
+47    | =        | "ab"       | -          | s_0        | string    
+48    | +        | s_0        | "cd"       | t19        | string    
+49    | +        | t19        | "A"        | t20        | string    
+50    | =        | t20        | -          | s_0        | string    
+51    | print    | s_0        | -          | -          | string    
+52    | ==       | s_0        | "abcdA"    | t21        | bool      
+53    | print    | t21        | -          | -          | bool      
+54    | !=       | "a"        | "a"        | t22        | bool      
+55    | print    | t22        | -          | -          | bool      
+56    | print    | u_0        | -          | -          | int       
+57    | =        | 0          | -          | sum_0      | int       
+58    | =        | 1          | -          | i_2        | int       
+59    | label    | -          | -          | L0         | -         
+60    | <=       | i_2        | 5          | t23        | bool      
+61    | ifFalse  | t23        | -          | L1         | -         
+62    | %        | i_2        | 2          | t24        | int       
+63    | ==       | t24        | 0          | t25        | bool      
+64    | ifFalse  | t25        | -          | L2         | -         
+65    | +        | sum_0      | i_2        | t26        | int       
+66    | =        | t26        | -          | sum_0      | int       
+67    | goto     | -          | -          | L3         | -         
+68    | label    | -          | -          | L2         | -         
+69    | -        | sum_0      | i_2        | t27        | int       
+70    | =        | t27        | -          | sum_0      | int       
+71    | label    | -          | -          | L3         | -         
+72    | +        | i_2        | 1          | t28        | int       
+73    | =        | t28        | -          | i_2        | int       
+74    | goto     | -          | -          | L0         | -         
+75    | label    | -          | -          | L1         | -         
+76    | print    | sum_0      | -          | -          | int       
+77    | =        | 3          | -          | n_0        | int       
+78    | label    | -          | -          | L4         | -         
+79    | -        | n_0        | 1          | t29        | int       
+80    | =        | t29        | -          | n_0        | int       
+81    | print    | n_0        | -          | -          | int       
+82    | >        | n_0        | 0          | t30        | bool      
+83    | if       | t30        | -          | L4         | -         
+
+Kết quả: chương trình hợp lệ.

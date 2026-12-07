@@ -1,0 +1,50 @@
+=== AST ===
+Program
+├── Decl int a  (dòng 3)
+│   └── init: Num 10
+├── Decl double d  (dòng 4)
+│   └── init: Double 2.5
+├── Decl char c  (dòng 5)
+│   └── init: Char 'A'
+├── Decl bool f  (dòng 6)
+│   └── init: Bool true
+├── Decl string s  (dòng 7)
+│   └── init: String "hi"
+├── Print  (dòng 8)
+│   └── Id a
+├── Print  (dòng 9)
+│   └── Id d
+├── Print  (dòng 10)
+│   └── Id c
+├── Print  (dòng 11)
+│   └── Id f
+└── Print  (dòng 12)
+    └── Id s
+
+=== THREE-ADDRESS CODE (TEXTUAL FORM) ===
+    a_0 = 10
+    d_0 = 2.5
+    c_0 = 'A'
+    f_0 = 1
+    s_0 = "hi"
+    print a_0
+    print d_0
+    print c_0
+    print f_0
+    print s_0
+
+=== QUADRUPLES TABLE & TYPE INFO ===
+Idx   | Op       | Arg1       | Arg2       | Result     | Type      
+------------------------------------------------------------------
+0     | =        | 10         | -          | a_0        | int       
+1     | =        | 2.5        | -          | d_0        | double    
+2     | =        | 'A'        | -          | c_0        | char      
+3     | =        | 1          | -          | f_0        | bool      
+4     | =        | "hi"       | -          | s_0        | string    
+5     | print    | a_0        | -          | -          | int       
+6     | print    | d_0        | -          | -          | double    
+7     | print    | c_0        | -          | -          | char      
+8     | print    | f_0        | -          | -          | bool      
+9     | print    | s_0        | -          | -          | string    
+
+Kết quả: chương trình hợp lệ.

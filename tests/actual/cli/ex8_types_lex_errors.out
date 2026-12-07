@@ -1,0 +1,8 @@
+Lỗi từ vựng (dòng 2): hằng ký tự 'ab' không hợp lệ (phải đúng 1 ký tự và đóng bằng ')
+Lỗi từ vựng (dòng 3): hằng ký tự '' không hợp lệ (phải đúng 1 ký tự và đóng bằng ')
+Lỗi từ vựng (dòng 4): chuỗi ký tự không được đóng bằng dấu "
+Lỗi cú pháp (dòng 5): syntax error, unexpected double, expecting ';'
+Lỗi từ vựng (dòng 5): số thực '3.' không hợp lệ (thiếu phần thập phân)
+
+Không tạo AST đầy đủ do có lỗi.
+Kết quả: 4 lỗi từ vựng, 1 lỗi cú pháp, 0 lỗi ngữ nghĩa/kiểu.

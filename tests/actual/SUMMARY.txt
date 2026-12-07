@@ -1,0 +1,18 @@
+PASS | exit=0 (mong đợi 0) | ./upl tests/ex1_valid.upl | cần có: chương trình hợp lệ
+PASS | exit=1 (mong đợi 1) | ./upl tests/ex2_syntax_errors.upl | cần có: 7 lỗi cú pháp
+PASS | exit=1 (mong đợi 1) | ./upl tests/ex3_lex_errors.upl | cần có: 2 lỗi từ vựng
+PASS | exit=1 (mong đợi 1) | ./upl tests/ex4_missing_end.upl | cần có: 1 lỗi cú pháp
+PASS | exit=1 (mong đợi 1) | ./upl tests/ex5_semantic.upl | cần có: 3 lỗi ngữ nghĩa
+PASS | exit=1 (mong đợi 1) | ./upl tests/ex6_recovery_brace.upl | cần có: 3 lỗi cú pháp
+PASS | exit=1 (mong đợi 1) | ./upl tests/de_bai.upl | cần có: 7 lỗi ngữ nghĩa/kiểu
+PASS | exit=0 (mong đợi 0) | ./upl tests/ex7_types_valid.upl | cần có: chương trình hợp lệ
+PASS | exit=1 (mong đợi 1) | ./upl tests/ex8_types_lex_errors.upl | cần có: 4 lỗi từ vựng
+PASS | exit=1 (mong đợi 1) | ./upl tests/ex9_types_syntax_errors.upl | cần có: 6 lỗi cú pháp
+PASS | exit=1 (mong đợi 1) | ./upl tests/ex10_type_errors.upl | cần có: 14 lỗi ngữ nghĩa/kiểu
+PASS | exit=0 (mong đợi 0) | ./upl tests/ex11_types_semantic_ok.upl | cần có: chương trình hợp lệ
+PASS | exit=0 (mong đợi 0) | ./upl --tac tests/ex1_valid.upl | cần có: QUADRUPLES TABLE
+PASS | exit=0 (mong đợi 0) | ./upl --tac tests/ex7_types_valid.upl | cần có: QUADRUPLES TABLE
+PASS | exit=0 (mong đợi 0) | ./upl -j build/t.j tests/ex12_codegen.upl | cần có: Đã sinh Jasmin
+PASS | ex12_codegen | output khớp tests/expected/ex12_codegen.out
+PASS | ex1_valid | output khớp tests/expected/ex1_valid.out
+PASS | ex7_types_valid | output khớp tests/expected/ex7_types_valid.out

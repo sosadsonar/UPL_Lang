@@ -1,0 +1,372 @@
+Compiled from "ex12_codegen.j"
+public class ex12_codegen {
+  public ex12_codegen();
+    Code:
+         0: aload_0
+         1: invokespecial #74                 // Method java/lang/Object."<init>":()V
+         4: return
+
+  public static void main(java.lang.String[]);
+    Code:
+         0: iconst_0
+         1: istore        1
+         3: iconst_0
+         4: istore        2
+         6: iconst_0
+         7: istore        3
+         9: iconst_0
+        10: istore        4
+        12: iconst_0
+        13: istore        5
+        15: iconst_0
+        16: istore        6
+        18: iconst_0
+        19: istore        7
+        21: iconst_0
+        22: istore        8
+        24: iconst_0
+        25: istore        9
+        27: iconst_0
+        28: istore        10
+        30: iconst_0
+        31: istore        11
+        33: iconst_0
+        34: istore        12
+        36: iconst_0
+        37: istore        13
+        39: iconst_0
+        40: istore        14
+        42: iconst_0
+        43: istore        15
+        45: iconst_0
+        46: istore        16
+        48: iconst_0
+        49: istore        17
+        51: iconst_0
+        52: istore        18
+        54: iconst_0
+        55: istore        19
+        57: iconst_0
+        58: istore        20
+        60: dconst_0
+        61: dstore        21
+        63: dconst_0
+        64: dstore        23
+        66: fconst_0
+        67: fstore        25
+        69: dconst_0
+        70: dstore        26
+        72: iconst_0
+        73: istore        28
+        75: iconst_0
+        76: istore        29
+        78: ldc           #73                 // String
+        80: astore        30
+        82: ldc           #73                 // String
+        84: astore        31
+        86: ldc           #73                 // String
+        88: astore        32
+        90: iconst_0
+        91: istore        33
+        93: iconst_0
+        94: istore        34
+        96: iconst_0
+        97: istore        35
+        99: iconst_0
+       100: istore        36
+       102: iconst_0
+       103: istore        37
+       105: iconst_0
+       106: istore        38
+       108: iconst_0
+       109: istore        39
+       111: iconst_0
+       112: istore        40
+       114: iconst_0
+       115: istore        41
+       117: iconst_0
+       118: istore        42
+       120: iconst_0
+       121: istore        43
+       123: iconst_0
+       124: istore        44
+       126: iconst_0
+       127: istore        45
+       129: iconst_0
+       130: istore        46
+       132: bipush        7
+       134: istore        1
+       136: bipush        100
+       138: istore        2
+       140: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       143: iload         2
+       145: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       148: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       151: iload         1
+       153: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       156: iload         1
+       158: iconst_4
+       159: irem
+       160: istore        3
+       162: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       165: iload         3
+       167: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       170: iload         1
+       172: iconst_3
+       173: iand
+       174: istore        4
+       176: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       179: iload         4
+       181: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       184: iload         1
+       186: bipush        8
+       188: ior
+       189: istore        5
+       191: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       194: iload         5
+       196: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       199: iload         1
+       201: iconst_5
+       202: ixor
+       203: istore        6
+       205: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       208: iload         6
+       210: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       213: iload         1
+       215: iconst_3
+       216: ishl
+       217: istore        7
+       219: iload         7
+       221: istore        1
+       223: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       226: iload         1
+       228: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       231: iload         1
+       233: iconst_2
+       234: ishr
+       235: istore        8
+       237: iload         8
+       239: istore        1
+       241: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       244: iload         1
+       246: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       249: iload         1
+       251: ineg
+       252: istore        9
+       254: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       257: iload         9
+       259: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       262: iconst_1
+       263: istore        10
+       265: iload         10
+       267: iconst_1
+       268: ixor
+       269: istore        11
+       271: iload         11
+       273: istore        12
+       275: iload         10
+       277: iload         12
+       279: iand
+       280: istore        13
+       282: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       285: iload         13
+       287: invokevirtual #14                 // Method java/io/PrintStream.println:(Z)V
+       290: iload         10
+       292: iload         12
+       294: ior
+       295: istore        14
+       297: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       300: iload         14
+       302: invokevirtual #14                 // Method java/io/PrintStream.println:(Z)V
+       305: iload         12
+       307: iconst_1
+       308: ixor
+       309: istore        15
+       311: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       314: iload         15
+       316: invokevirtual #14                 // Method java/io/PrintStream.println:(Z)V
+       319: iload         1
+       321: bipush        14
+       323: if_icmpge     330
+       326: iconst_0
+       327: goto          331
+       330: iconst_1
+       331: istore        16
+       333: iload         1
+       335: iconst_3
+       336: if_icmpne     343
+       339: iconst_0
+       340: goto          344
+       343: iconst_1
+       344: istore        17
+       346: iload         16
+       348: iload         17
+       350: iand
+       351: istore        18
+       353: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       356: iload         18
+       358: invokevirtual #14                 // Method java/io/PrintStream.println:(Z)V
+       361: iconst_2
+       362: i2d
+       363: bipush        10
+       365: i2d
+       366: invokestatic  #9                  // Method java/lang/Math.pow:(DD)D
+       369: d2i
+       370: istore        19
+       372: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       375: iload         19
+       377: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       380: bipush        7
+       382: iconst_2
+       383: idiv
+       384: istore        20
+       386: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       389: iload         20
+       391: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       394: bipush        7
+       396: i2d
+       397: ldc2_w        #27                 // double 2.0d
+       400: ddiv
+       401: dstore        21
+       403: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       406: dload         21
+       408: invokevirtual #69                 // Method java/io/PrintStream.println:(D)V
+       411: ldc2_w        #58                 // double 150.0d
+       414: dstore        23
+       416: ldc           #56                 // float 0.5f
+       418: fstore        25
+       420: dload         23
+       422: fload         25
+       424: f2d
+       425: dadd
+       426: dstore        26
+       428: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       431: dload         26
+       433: invokevirtual #69                 // Method java/io/PrintStream.println:(D)V
+       436: bipush        65
+       438: istore        28
+       440: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       443: iload         28
+       445: invokevirtual #71                 // Method java/io/PrintStream.println:(C)V
+       448: iload         28
+       450: iconst_1
+       451: iadd
+       452: istore        29
+       454: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       457: iload         29
+       459: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       462: ldc           #20                 // String ab
+       464: astore        30
+       466: new           #66                 // class java/lang/StringBuilder
+       469: dup
+       470: invokespecial #26                 // Method java/lang/StringBuilder."<init>":()V
+       473: aload         30
+       475: invokevirtual #37                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+       478: ldc           #77                 // String cd
+       480: invokevirtual #37                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+       483: invokevirtual #72                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+       486: astore        31
+       488: new           #66                 // class java/lang/StringBuilder
+       491: dup
+       492: invokespecial #26                 // Method java/lang/StringBuilder."<init>":()V
+       495: aload         31
+       497: invokevirtual #37                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+       500: ldc           #41                 // String A
+       502: invokevirtual #37                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+       505: invokevirtual #72                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+       508: astore        32
+       510: aload         32
+       512: astore        30
+       514: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       517: aload         30
+       519: invokevirtual #1                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+       522: aload         30
+       524: ldc           #15                 // String abcdA
+       526: invokevirtual #43                 // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+       529: istore        33
+       531: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       534: iload         33
+       536: invokevirtual #14                 // Method java/io/PrintStream.println:(Z)V
+       539: ldc           #30                 // String a
+       541: ldc           #30                 // String a
+       543: invokevirtual #43                 // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+       546: iconst_1
+       547: ixor
+       548: istore        34
+       550: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       553: iload         34
+       555: invokevirtual #14                 // Method java/io/PrintStream.println:(Z)V
+       558: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       561: iload         35
+       563: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       566: iconst_0
+       567: istore        36
+       569: iconst_1
+       570: istore        37
+       572: iload         37
+       574: iconst_5
+       575: if_icmple     582
+       578: iconst_0
+       579: goto          583
+       582: iconst_1
+       583: istore        38
+       585: iload         38
+       587: ifeq          652
+       590: iload         37
+       592: iconst_2
+       593: irem
+       594: istore        39
+       596: iload         39
+       598: iconst_0
+       599: if_icmpeq     606
+       602: iconst_0
+       603: goto          607
+       606: iconst_1
+       607: istore        40
+       609: iload         40
+       611: ifeq          628
+       614: iload         36
+       616: iload         37
+       618: iadd
+       619: istore        41
+       621: iload         41
+       623: istore        36
+       625: goto          639
+       628: iload         36
+       630: iload         37
+       632: isub
+       633: istore        42
+       635: iload         42
+       637: istore        36
+       639: iload         37
+       641: iconst_1
+       642: iadd
+       643: istore        43
+       645: iload         43
+       647: istore        37
+       649: goto          572
+       652: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       655: iload         36
+       657: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       660: iconst_3
+       661: istore        44
+       663: iload         44
+       665: iconst_1
+       666: isub
+       667: istore        45
+       669: iload         45
+       671: istore        44
+       673: getstatic     #17                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       676: iload         44
+       678: invokevirtual #55                 // Method java/io/PrintStream.println:(I)V
+       681: iload         44
+       683: iconst_0
+       684: if_icmpgt     691
+       687: iconst_0
+       688: goto          692
+       691: iconst_1
+       692: istore        46
+       694: iload         46
+       696: ifne          663
+       699: return
+}

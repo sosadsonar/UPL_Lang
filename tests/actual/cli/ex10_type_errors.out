@@ -1,0 +1,56 @@
+=== AST ===
+Program
+├── Decl int i  (dòng 2)
+│   └── init: Double 1.5
+├── Decl float f  (dòng 3)
+│   └── init: Double 2.5
+├── Decl char c  (dòng 4)
+│   └── init: Num 65
+├── Decl string s  (dòng 5)
+│   └── init: Char 'a'
+├── Decl bool b  (dòng 6)
+│   └── init: Num 1
+├── Decl string t  (dòng 7)
+│   └── init: BinOp *
+│       ├── String "a"
+│       └── Num 2
+├── Decl int j  (dòng 8)
+│   └── init: BinOp +
+│       ├── String "abc"
+│       └── Num 1
+├── Assign i =  (dòng 9)
+│   └── value: Bool true
+├── Assign b =  (dòng 10)
+│   └── value: UnOp !
+│       └── Id i
+├── If  (dòng 11)
+│   ├── cond: Id i
+│   └── then: Print  (dòng 11)
+│       └── Id i
+├── Assign chuakhaibao =  (dòng 12)
+│   └── value: Num 1
+├── Assign f <<=  (dòng 13)
+│   └── value: Num 1
+├── Decl double d  (dòng 14)
+│   └── init: BinOp %
+│       ├── Double 1.5
+│       └── Num 2
+└── Decl string u  (dòng 15)
+    └── init: BinOp >
+        ├── String "a"
+        └── Num 5
+Lỗi kiểu (dòng 2): không thể gán giá trị kiểu double cho biến 'i'
+Lỗi kiểu (dòng 3): không thể gán giá trị kiểu double cho biến 'f'
+Lỗi kiểu (dòng 4): không thể gán giá trị kiểu int cho biến 'c'
+Lỗi kiểu (dòng 5): không thể gán giá trị kiểu char cho biến 's'
+Lỗi kiểu (dòng 6): không thể gán giá trị kiểu int cho biến 'b'
+Lỗi kiểu (dòng 7): toán tử '*' không áp dụng được cho các kiểu (string, int)
+Lỗi kiểu (dòng 8): toán tử '+' không áp dụng được cho các kiểu (string, int)
+Lỗi kiểu (dòng 9): không thể gán giá trị kiểu bool cho biến 'i'
+Lỗi kiểu (dòng 10): toán tử '!' cần bool, nhận được int
+Lỗi kiểu (dòng 11): điều kiện của if phải là bool, nhận được int
+Lỗi ngữ nghĩa (dòng 12): biến 'chuakhaibao' được gán khi chưa khai báo
+Lỗi kiểu (dòng 13): toán tử '<<=' chỉ dùng cho int/char (biến 'f')
+Lỗi kiểu (dòng 14): toán tử '%' không áp dụng được cho các kiểu (double, int)
+Lỗi kiểu (dòng 15): toán tử '>' không áp dụng được cho các kiểu (string, int)
+Kết quả: 0 lỗi từ vựng, 0 lỗi cú pháp, 14 lỗi ngữ nghĩa/kiểu.

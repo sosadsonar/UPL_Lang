@@ -1,5 +1,5 @@
 ; Sinh tự động bởi trình biên dịch UPL (Req 3: TAC -> Jasmin / Java bytecode)
-.class public ex12
+.class public ex12_codegen
 .super java/lang/Object
 
 .method public <init>()V

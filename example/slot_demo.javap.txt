@@ -1,0 +1,47 @@
+Compiled from "slot_demo.j"
+public class slot_demo {
+  public slot_demo();
+    Code:
+         0: aload_0
+         1: invokespecial #32                 // Method java/lang/Object."<init>":()V
+         4: return
+
+  public static void main(java.lang.String[]);
+    Code:
+         0: iconst_0
+         1: istore        1
+         3: dconst_0
+         4: dstore        2
+         6: iconst_0
+         7: istore        4
+         9: iconst_0
+        10: istore        5
+        12: ldc           #19                 // String
+        14: astore        6
+        16: bipush        10
+        18: istore        1
+        20: ldc2_w        #6                  // double 2.5d
+        23: dstore        2
+        25: bipush        65
+        27: istore        4
+        29: iconst_1
+        30: istore        5
+        32: ldc           #17                 // String hi
+        34: astore        6
+        36: getstatic     #36                 // Field java/lang/System.out:Ljava/io/PrintStream;
+        39: iload         1
+        41: invokevirtual #28                 // Method java/io/PrintStream.println:(I)V
+        44: getstatic     #36                 // Field java/lang/System.out:Ljava/io/PrintStream;
+        47: dload         2
+        49: invokevirtual #12                 // Method java/io/PrintStream.println:(D)V
+        52: getstatic     #36                 // Field java/lang/System.out:Ljava/io/PrintStream;
+        55: iload         4
+        57: invokevirtual #16                 // Method java/io/PrintStream.println:(C)V
+        60: getstatic     #36                 // Field java/lang/System.out:Ljava/io/PrintStream;
+        63: iload         5
+        65: invokevirtual #31                 // Method java/io/PrintStream.println:(Z)V
+        68: getstatic     #36                 // Field java/lang/System.out:Ljava/io/PrintStream;
+        71: aload         6
+        73: invokevirtual #10                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+        76: return
+}
