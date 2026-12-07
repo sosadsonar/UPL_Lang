@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ast.h"
+#include "diag.h"
 
 int  yylex(void);
 void yyerror(const char *msg);
@@ -197,5 +198,5 @@ expr
 
 void yyerror(const char *msg) {
     syntax_errors++;
-    fprintf(stderr, "Lỗi cú pháp (dòng %d): %s\n", yylloc.first_line, msg);
+    diag_error("SYN", yylloc.first_line, "%s", msg);
 }

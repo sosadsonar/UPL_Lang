@@ -4,6 +4,7 @@
 #include <string.h>
 #include "ast.h"
 #include "parser.tab.h"
+#include "diag.h"
 
 int line_num = 1;
 int lex_errors = 0;
@@ -25,7 +26,7 @@ REAL    ([0-9]+\.[0-9]+{EXP}?|[0-9]+{EXP})
         if (yytext[i] == '\n') line_num++;
 }
 "/*"                          {
-    fprintf(stderr, "Lỗi từ vựng (dòng %d): comment '/*' không được đóng bằng '*/'\n", line_num);
+    diag_error("LEX", line_num, "Unterminated comment '/*'");
     lex_errors++;
     yyterminate();
 }
@@ -86,8 +87,7 @@ REAL    ([0-9]+\.[0-9]+{EXP}?|[0-9]+{EXP})
 [a-zA-Z]+[0-9]*               { yylval.str = strdup(yytext); return ID; }
 [a-zA-Z]+[0-9]+[a-zA-Z][a-zA-Z0-9]* {
     /* chữ số chỉ được nằm ở cuối định danh, vd: a1b là sai */
-    fprintf(stderr, "Lỗi từ vựng (dòng %d): định danh '%s' không hợp lệ (chữ số chỉ được ở cuối)\n",
-            line_num, yytext);
+    diag_error("LEX", line_num, "Invalid identifier '%s' (digits are only allowed at the end)", yytext);
     lex_errors++;
     yylval.str = strdup(yytext);
     return ID;      /* vẫn trả về ID để parser không bị lỗi dây chuyền */
@@ -95,8 +95,7 @@ REAL    ([0-9]+\.[0-9]+{EXP}?|[0-9]+{EXP})
 {REAL}[fF]                    { yylval.str = strdup(yytext); return FLOAT_LIT; }
 {REAL}                        { yylval.str = strdup(yytext); return DOUBLE_LIT; }
 [0-9]+\.                      {
-    fprintf(stderr, "Lỗi từ vựng (dòng %d): số thực '%s' không hợp lệ (thiếu phần thập phân)\n",
-            line_num, yytext);
+    diag_error("LEX", line_num, "Invalid real number '%s' (missing fraction part)", yytext);
     lex_errors++;
     yylval.str = strdup(yytext);
     return DOUBLE_LIT;
@@ -105,15 +104,14 @@ REAL    ([0-9]+\.[0-9]+{EXP}?|[0-9]+{EXP})
 
 \"([^"\\\n]|\\.)*\"          { yylval.str = strdup(yytext); return STRING_LIT; }
 \"([^"\\\n]|\\.)*            {
-    fprintf(stderr, "Lỗi từ vựng (dòng %d): chuỗi ký tự không được đóng bằng dấu \"\n", line_num);
+    diag_error("LEX", line_num, "Unterminated string literal");
     lex_errors++;
     yylval.str = strdup(yytext);
     return STRING_LIT;
 }
 '([^'\\\n]|\\.)'             { yylval.str = strdup(yytext); return CHAR_LIT; }
 '[^'\n]*'?                    {
-    fprintf(stderr, "Lỗi từ vựng (dòng %d): hằng ký tự %s không hợp lệ (phải đúng 1 ký tự và đóng bằng ')\n",
-            line_num, yytext);
+    diag_error("LEX", line_num, "Invalid char literal %s", yytext);
     lex_errors++;
     yylval.str = strdup(yytext);
     return CHAR_LIT;
@@ -122,8 +120,8 @@ REAL    ([0-9]+\.[0-9]+{EXP}?|[0-9]+{EXP})
 [ \t\r]+                      { /* Bỏ qua khoảng trắng */ }
 \n                            { line_num++; }
 
-.                             {
-    fprintf(stderr, "Lỗi từ vựng (dòng %d): ký tự không hợp lệ '%s'\n", line_num, yytext);
+[\xC2-\xF4][\x80-\xBF]+|.     {
+    diag_error("LEX", line_num, "Invalid character '%s'", yytext);
     lex_errors++;
 }
 

@@ -59,6 +59,7 @@ static void build_locals(void) {
 static int operand_type(const char *s) {
     int i = find_local(s);
     if (i >= 0) return locals[i].type;
+    if (!strcmp(s, "true") || !strcmp(s, "false")) return T_BOOL;
     if (s[0] == '\'') return T_CHAR;
     if (s[0] == '"')  return T_STRING;
     size_t len = strlen(s);
@@ -157,7 +158,7 @@ static void load_operand(const char *s, int to) {
         case 'A': fputs("    ldc ", o); emit_string_literal(s); fputc('\n', o); break;
         case 'F': emit_real_literal(s, 1); break;
         case 'D': emit_real_literal(s, 0); break;
-        default:  emit_int(t == T_CHAR ? char_code(s) : atoi(s)); break;
+        default:  emit_int(t == T_CHAR ? char_code(s) : t == T_BOOL ? !strcmp(s, "true") : atoi(s)); break;
         }
     }
     emit_conv(t, to);

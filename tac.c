@@ -7,6 +7,7 @@
 static Quad *q_head = NULL, *q_tail = NULL;
 static int temp_count = 0;
 static int label_count = 0;
+static int var_count = 0;
 
 /* ---------------- Quản lý bảng kiểu dữ liệu biến nội bộ ---------------- */
 static TacVarInfo *var_table = NULL;
@@ -41,23 +42,20 @@ const TacVarInfo *tac_get_var_table(void) {
 /* ---------------- Quản lý Scope khi sinh TAC ---------------- */
 typedef struct TacSym {
     char *orig_name;     /* Tên gốc trong source code (vd: x) */
-    char *internal_name; /* Tên nội bộ kèm scope_id (vd: x_0, x_1) */
+    char *internal_name; /* Tên nội bộ kèm scope_id (vd: v1, v2), trùng id trong bảng ký hiệu */
     int type;
     struct TacSym *next;
 } TacSym;
 
 typedef struct TacScope {
-    int scope_id;
     TacSym *syms;
     struct TacScope *up;
 } TacScope;
 
 static TacScope *cur_scope = NULL;
-static int next_scope_id = 0;
 
 static void tac_push_scope(void) {
     TacScope *s = calloc(1, sizeof(TacScope));
-    s->scope_id = next_scope_id++;
     s->up = cur_scope;
     cur_scope = s;
 }
@@ -80,7 +78,7 @@ static TacSym *tac_declare(const char *name, int type) {
     TacSym *y = calloc(1, sizeof(TacSym));
     y->orig_name = strdup(name);
     char buf[128];
-    snprintf(buf, sizeof(buf), "%s_%d", name, cur_scope->scope_id);
+    snprintf(buf, sizeof(buf), "v%d", ++var_count);
     y->internal_name = strdup(buf);
     y->type = type;
     y->next = cur_scope->syms;
@@ -102,7 +100,7 @@ static TacSym *tac_lookup(const char *name) {
 /* ---------------- Hàm tiện ích tạo Temp, Label, Quad ---------------- */
 static char *new_temp(int type) {
     char buf[32];
-    snprintf(buf, sizeof(buf), "t%d", temp_count++);
+    snprintf(buf, sizeof(buf), "t%d", ++temp_count);
     char *t = strdup(buf);
     register_var_type(t, type);
     return t;
@@ -110,7 +108,7 @@ static char *new_temp(int type) {
 
 static char *new_label(void) {
     char buf[32];
-    snprintf(buf, sizeof(buf), "L%d", label_count++);
+    snprintf(buf, sizeof(buf), "L%d", ++label_count);
     return strdup(buf);
 }
 
@@ -173,8 +171,6 @@ static char *gen_expr(Node *e) {
         snprintf(buf, sizeof(buf), "%d", e->num);
         return strdup(buf);
     case N_BOOL:
-        /* Đại diện bool bằng 1/0 theo chuẩn JVM (hoặc giữ true/false tùy ý) */
-        return strdup(strcmp(e->str, "true") == 0 ? "1" : "0");
     case N_REAL:
     case N_CHAR:
     case N_STR:
@@ -319,7 +315,7 @@ Quad *generate_tac(Node *root) {
     q_head = q_tail = NULL;
     temp_count = 0;
     label_count = 0;
-    next_scope_id = 0;
+    var_count = 0;
     cur_scope = NULL;
 
     if (!root) return NULL;
@@ -367,6 +363,21 @@ void print_tac(Quad *head, FILE *out) {
                 q->result ? q->result : "-",
                 t_str);
     }
+}
+
+const char *tac_op_name(const Quad *q) {
+    static const struct { const char *op, *name; } map[] = {
+        {"=", "ASSIGN"}, {"+", "ADD"}, {"-", "SUB"}, {"*", "MUL"}, {"/", "DIV"}, {"%", "MOD"},
+        {"**", "POW"}, {"<<", "SHL"}, {">>", "SHR"}, {"&", "BAND"}, {"|", "BOR"}, {"^", "XOR"},
+        {"&&", "AND"}, {"||", "OR"}, {"!", "NOT"}, {"==", "EQ"}, {"!=", "NE"},
+        {"<", "LT"}, {">", "GT"}, {"<=", "LE"}, {">=", "GE"},
+        {"label", "LABEL"}, {"goto", "GOTO"}, {"ifFalse", "IF_FALSE"}, {"if", "IF_TRUE"},
+        {"print", "PRINT"},
+    };
+    if (!strcmp(q->op, "-") && !q->arg2) return "NEG";
+    for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
+        if (!strcmp(q->op, map[i].op)) return map[i].name;
+    return q->op;
 }
 
 void free_tac(Quad *head) {

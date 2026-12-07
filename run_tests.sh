@@ -32,7 +32,7 @@ ex8_types_lex_errors.upl||1|4 lỗi từ vựng
 ex9_types_syntax_errors.upl||1|6 lỗi cú pháp
 ex10_type_errors.upl||1|14 lỗi ngữ nghĩa/kiểu
 ex11_types_semantic_ok.upl||0|chương trình hợp lệ
-ex1_valid.upl|--tac|0|ifFalse t3 goto L1
+ex1_valid.upl|--tac|0|ifFalse t4 goto L2
 ex7_types_valid.upl|--tac|0|QUADRUPLES TABLE
 ex12_codegen.upl|-j build/t.j|0|Đã sinh Jasmin
 TESTS

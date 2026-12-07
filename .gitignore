@@ -2,3 +2,7 @@ parser.tab.*
 upl
 lex.yy.c
 build/
+tests/*.tac
+tests/*.j
+tests/*.log
+tests/*.class

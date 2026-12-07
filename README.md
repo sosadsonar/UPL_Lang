@@ -39,6 +39,17 @@ make clean    # xóa parser.tab.c, parser.tab.h, lex.yy.c, ./upl
 ## 3. Sử dụng
 
 ```bash
+./upl test01.upl      # sinh test01.tac, test01.j, test01.log (JSON), test01.class cạnh tệp nguồn
+java -cp . test01     # chạy chương trình
+```
+
+Mã thoát `0` khi biên dịch thành công, khác `0` khi thất bại. Tệp `.log` luôn được ghi; các tệp còn lại chỉ được sinh khi không có lỗi.
+
+Để tạo `.class`, trình biên dịch gọi Jasmin theo thứ tự: biến môi trường `JASMIN_JAR`, tệp `jasmin.jar` cạnh `upl`, lệnh `jasmin` trong `PATH`.
+
+Các cách dùng bổ sung:
+
+```bash
 # Phân tích cú pháp + ngữ nghĩa, in AST
 ./upl tests/ex1_valid.upl
 
@@ -85,7 +96,8 @@ Kết quả hiện tại:
 ├── ast.h / ast.c        # AST, in AST, bảng ký hiệu + kiểm tra ngữ nghĩa/kiểu
 ├── tac.h / tac.c        # TAC dạng Quadruple, scope TAC, bảng kiểu biến
 ├── jasmin.h / jasmin.c  # TAC -> Jasmin/JVM, local slot, operand stack
-├── main.c               # điều phối, xử lý cờ dòng lệnh
+├── diag.h / diag.c      # mã lỗi, bảng ký hiệu, ghi tệp .log (JSON)
+├── main.c               # điều phối, xử lý cờ dòng lệnh, tệp đầu ra
 ├── Makefile
 ├── run_tests.sh         # bộ kiểm thử CLI
 ├── run_jvm.sh           # kiểm thử chạy thật trên JVM
