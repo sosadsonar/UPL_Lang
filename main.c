@@ -93,7 +93,7 @@ int main(int argc, char **argv) {
     const char *class_name = NULL;     /* --class <Name> */
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--no-sem")) do_sem = 0;
-        else if (!strcmp(argv[i], "--no-trace")) yydebug = 1;   /* log phân tích (stderr) */
+        else if (!strcmp(argv[i], "--trace")) yydebug = 1;   /* log phân tích (stderr) */
         else if (!strcmp(argv[i], "--tac")) do_tac = 1;       /* in mã TAC (Req 2) */
         else if ((!strcmp(argv[i], "-j") || !strcmp(argv[i], "--jasmin")) && i + 1 < argc)
             jasmin_out = argv[++i];                           /* xuất Java bytecode dạng Jasmin (Req 3) */
